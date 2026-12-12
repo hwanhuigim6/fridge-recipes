@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ice: #eef4f3;
+  --color-paper: #ffffff;
+  --color-line: #d5e0dd;
+  --color-ink: #12231e;
+  --color-muted: #587069;
+  --color-leaf: #0b6b4f;
+
+  --font-sans: var(--font-plex), "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+
+body {
+  background: var(--color-ice);
+  color: var(--color-ink);
+  /* 한국어 단어가 줄 끝에서 잘리지 않게 한다. */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
