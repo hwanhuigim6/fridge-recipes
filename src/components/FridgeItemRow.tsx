@@ -1,18 +1,18 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { removeFridgeItem } from "@/app/fridge/actions";
+import { formatDate } from "@/lib/date/koreanDate";
 import {
   EXPIRY_KIND_NAMES,
   describeExpiry,
-  formatDate,
   getExpiryStatus,
   type ExpiryStatus,
 } from "@/lib/fridge/expiry";
-import { CONNECTION_FAILURE } from "@/lib/userData/messages";
 import type { FridgeItem } from "@/lib/fridge/types";
 import { ExpiryAdvice } from "./ExpiryAdvice";
 import { FridgeItemForm } from "./FridgeItemForm";
+import { RemoveConfirm } from "./RemoveConfirm";
 
 const BADGE_COLORS: Record<ExpiryStatus, string> = {
   useByPassed: "bg-soon text-white",
@@ -83,51 +83,16 @@ export function FridgeItemRow({ item, today, suggestions }: Props) {
         )}
       </div>
       {mode === "remove" ? (
-        <RemoveConfirm id={item.id} onCancel={showList} />
+        <RemoveConfirm
+          question="냉장고에서 뺄까요?"
+          label="빼기"
+          busyLabel="빼는 중…"
+          remove={() => removeFridgeItem(item.id)}
+          onCancel={showList}
+        />
       ) : (
         <ExpiryAdvice item={item} status={status} />
       )}
     </li>
-  );
-}
-
-function RemoveConfirm({ id, onCancel }: { id: string; onCancel: () => void }) {
-  const [failure, setFailure] = useState("");
-  const [isRemoving, startRemoving] = useTransition();
-
-  function handleRemove() {
-    startRemoving(async () => {
-      const result = await removeFridgeItem(id).catch(() => CONNECTION_FAILURE);
-      // 성공하면 목록이 새로 그려지면서 이 줄이 사라진다.
-      if (result.status === "failed") setFailure(result.message);
-    });
-  }
-
-  return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-      <p>냉장고에서 뺄까요?</p>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isRemoving}
-          className="h-10 rounded-lg border border-line px-4 hover:border-leaf"
-        >
-          취소
-        </button>
-        <button
-          type="button"
-          autoFocus
-          onClick={handleRemove}
-          disabled={isRemoving}
-          className="h-10 rounded-lg bg-soon px-4 font-bold text-white hover:brightness-110 disabled:opacity-60"
-        >
-          {isRemoving ? "빼는 중…" : "빼기"}
-        </button>
-      </div>
-      <p role="alert" className="w-full text-sm text-soon empty:hidden">
-        {failure}
-      </p>
-    </div>
   );
 }

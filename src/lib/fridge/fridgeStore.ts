@@ -1,6 +1,7 @@
 import { cache } from "react";
+import { getToday } from "@/lib/date/koreanDate";
 import { dbTimeout, openUserDb, toWriteResult, type WriteResult } from "@/lib/userData/userDb";
-import { getToday, sortByExpiry } from "./expiry";
+import { sortByExpiry } from "./expiry";
 import type { Fridge, FridgeItemInput } from "./types";
 
 const TABLE = "fridge_items";

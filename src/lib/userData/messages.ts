@@ -1,3 +1,6 @@
+/** 저장하거나 지운 결과. 실패하면 화면에 그대로 보여 줄 문구가 함께 온다. */
+export type ActionResult = { status: "done" } | { status: "failed"; message: string };
+
 /** 서버에 닿지 못했을 때. 저장됐는지 알 수 없으므로 "저장하지 못했다"고 하지 않는다. */
 export const CONNECTION_FAILURE = {
   status: "failed",

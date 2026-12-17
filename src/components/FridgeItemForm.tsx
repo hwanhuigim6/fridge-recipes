@@ -1,18 +1,14 @@
 "use client";
 
-import { useId, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, useTransition, type FormEvent } from "react";
 import { saveFridgeItem } from "@/app/fridge/actions";
+import { DATE_MAX, DATE_MIN } from "@/lib/date/koreanDate";
 import { EXPIRY_KIND_NAMES } from "@/lib/fridge/expiry";
-import {
-  DATE_MAX,
-  DATE_MIN,
-  MEMO_MAX,
-  NAME_MAX,
-  readFridgeItemForm,
-  type FridgeItemErrors,
-} from "@/lib/fridge/fridgeItemForm";
-import { CONNECTION_FAILURE } from "@/lib/userData/messages";
+import { NAME_MAX, readFridgeItemForm, type FridgeItemErrors } from "@/lib/fridge/fridgeItemForm";
 import type { ExpiryKind, FridgeItem } from "@/lib/fridge/types";
+import { MEMO_MAX } from "@/lib/userData/formFields";
+import { CONNECTION_FAILURE } from "@/lib/userData/messages";
+import { Field } from "./Field";
 
 const EXPIRY_KINDS: ExpiryKind[] = ["use_by", "sell_by"];
 
@@ -164,28 +160,5 @@ export function FridgeItemForm({
         </button>
       </div>
     </form>
-  );
-}
-
-type FieldProps = {
-  id: string;
-  label: string;
-  isOptional?: boolean;
-  error?: string;
-  className?: string;
-  children: ReactNode;
-};
-
-function Field({ id, label, isOptional, error, className = "", children }: FieldProps) {
-  return (
-    <div className={`min-w-0 ${className}`}>
-      <label htmlFor={id} className="mb-1.5 block font-medium">
-        {label} {isOptional && <span className="text-sm font-normal text-muted">선택</span>}
-      </label>
-      {children}
-      <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm text-soon empty:hidden">
-        {error}
-      </p>
-    </div>
   );
 }

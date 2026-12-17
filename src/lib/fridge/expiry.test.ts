@@ -1,20 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { describeExpiry, formatDate, getExpiryStatus, getToday, sortByExpiry } from "./expiry";
+import { describeExpiry, getExpiryStatus, sortByExpiry } from "./expiry";
 
 const useBy = (expiresOn: string | null) => ({ expiresOn, expiryKind: "use_by" as const });
 const sellBy = (expiresOn: string | null) => ({ expiresOn, expiryKind: "sell_by" as const });
-
-describe("한국의 오늘 날짜", () => {
-  // Z로 끝나는 시각은 세계 표준시다. 한국은 9시간 빠르다.
-  it("한국 시간 자정에 날짜가 바뀐다", () => {
-    expect(getToday(new Date("2026-12-17T14:59:59Z"))).toBe("2026-12-17");
-    expect(getToday(new Date("2026-12-17T15:00:00Z"))).toBe("2026-12-18");
-  });
-
-  it("해가 바뀌는 날도 맞다", () => {
-    expect(getToday(new Date("2026-12-31T15:00:00Z"))).toBe("2027-01-01");
-  });
-});
 
 describe("기한 상태", () => {
   const today = "2026-12-17";
@@ -46,13 +34,6 @@ describe("기한 상태", () => {
     expect(describeExpiry(useBy("2027-03-01"), "2027-02-28")).toBe("D-1");
     expect(describeExpiry(useBy("2028-03-01"), "2028-02-28")).toBe("D-2");
     expect(describeExpiry(useBy("2027-01-01"), "2026-12-31")).toBe("D-1");
-  });
-});
-
-describe("날짜 표시", () => {
-  it("올해가 아닐 때만 연도를 붙인다", () => {
-    expect(formatDate("2026-12-19", "2026-12-17")).toBe("12월 19일");
-    expect(formatDate("2027-01-03", "2026-12-17")).toBe("2027년 1월 3일");
   });
 });
 
