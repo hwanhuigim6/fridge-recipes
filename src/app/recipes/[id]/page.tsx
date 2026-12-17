@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BackLink, BackToListLink } from "@/components/BackToListLink";
+import { FavoriteButton, FavoriteButtonView } from "@/components/FavoriteButton";
 import { IngredientList, MatchedIngredientList } from "@/components/IngredientList";
 import { RecipePhoto } from "@/components/RecipePhoto";
 import { recipeFile } from "@/data/recipeFile";
+import { loadFavorites } from "@/lib/favorites/favoriteStore";
 import { loadFridge } from "@/lib/fridge/fridgeStore";
 import type { Nutrition, Recipe } from "@/lib/recipes/types";
 
@@ -31,12 +33,12 @@ export default async function RecipePage({ params, searchParams }: Props) {
   const recipe = recipeById.get((await params).id);
   if (!recipe) notFound();
 
-  const { name, category, method, nutrition, image, ingredients, needs, steps, tip } = recipe;
+  const { id, name, category, method, nutrition, image, ingredients, needs, steps, tip } = recipe;
   const kcal = nutrition.kcal !== null && `${nutrition.kcal}kcal`;
 
   return (
     <article className="mx-auto max-w-3xl">
-      <Suspense fallback={<BackLink href="/recipes" />}>
+      <Suspense fallback={<BackLink href="/recipes">레시피 찾기</BackLink>}>
         <BackToListLink />
       </Suspense>
       <RecipePhoto
@@ -47,6 +49,12 @@ export default async function RecipePage({ params, searchParams }: Props) {
       />
       <h1 className="mt-5 text-3xl leading-tight font-bold tracking-tight">{name}</h1>
       <p className="mt-1 text-muted">{[category, method, kcal].filter(Boolean).join(" · ")}</p>
+      <div className="mt-4">
+        <Suspense fallback={<FavoriteButtonView isFavorite={false} />}>
+          {/* 기다리지 않고 넘긴다. 저장했는지 확인하는 동안에도 레시피는 바로 보인다. */}
+          <FavoriteButton recipeId={id} favorites={loadFavorites()} />
+        </Suspense>
+      </div>
 
       <section className="mt-8">
         <Suspense fallback={<IngredientList ingredients={ingredients} match={null} />}>

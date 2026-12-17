@@ -13,7 +13,7 @@ npm run dev
 
 브라우저에서 http://localhost:3000 을 엽니다. 레시피는 저장소에 들어 있어 인증키가 없어도 실행됩니다.
 
-카카오 로그인까지 쓰려면 `.env.example`을 복사해 `.env.local`을 만들고 Supabase 주소와 공개 키를 적습니다. 비워 두면 로그인만 빼고 실행됩니다.
+카카오 로그인까지 쓰려면 `.env.example`을 복사해 `.env.local`을 만들고 Supabase 주소와 공개 키를 적고, Supabase의 SQL Editor에서 `supabase/` 폴더의 SQL 파일을 하나씩 실행합니다. 비워 두면 로그인만 빼고 실행됩니다.
 
 ## 레시피 새로 받기
 
