@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BackLink, BackToListLink } from "@/components/BackToListLink";
+import { CookLogSection } from "@/components/CookLogSection";
 import { FavoriteButton, FavoriteButtonView } from "@/components/FavoriteButton";
 import { IngredientList, MatchedIngredientList } from "@/components/IngredientList";
 import { RecipePhoto } from "@/components/RecipePhoto";
 import { recipeFile } from "@/data/recipeFile";
+import { getLoginState } from "@/lib/auth/getLoginState";
 import { loadFavorites } from "@/lib/favorites/favoriteStore";
 import { loadFridge } from "@/lib/fridge/fridgeStore";
 import type { Nutrition, Recipe } from "@/lib/recipes/types";
@@ -77,6 +79,9 @@ export default async function RecipePage({ params, searchParams }: Props) {
           <p className="mt-1.5 leading-relaxed">{tip}</p>
         </section>
       )}
+
+      {/* 로그인했는지만 넘긴다. 브라우저에 계정 정보를 보낼 필요가 없다. */}
+      <CookLogSection recipeId={id} loginStatus={getLoginState().then(({ status }) => status)} />
 
       <section className="mt-10">
         <h2 className="text-xl font-bold">영양 정보</h2>

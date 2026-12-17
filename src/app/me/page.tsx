@@ -5,21 +5,16 @@ import { Guide } from "@/components/Guide";
 import { RecipeCard } from "@/components/RecipeCard";
 import { RefreshOnReturn } from "@/components/RefreshOnReturn";
 import { RetryButton } from "@/components/RetryButton";
-import { recipeSummaries } from "@/data/recipeSummaries";
+import { recipeSummaryById } from "@/data/recipeSummaryById";
 import { loadFavorites } from "@/lib/favorites/favoriteStore";
 
 export const metadata: Metadata = { title: "내 요리" };
 
-const recipeById = new Map(recipeSummaries.map((recipe) => [recipe.id, recipe]));
-
-export default function MyRecipesPage() {
+export default function SavedRecipesPage() {
   return (
-    <>
-      <h1 className="text-2xl font-bold">내 요리</h1>
-      <Suspense fallback={<p className="py-14 text-center text-muted">저장한 요리를 불러오는 중…</p>}>
-        <SavedRecipes />
-      </Suspense>
-    </>
+    <Suspense fallback={<p className="py-14 text-center text-muted">저장한 요리를 불러오는 중…</p>}>
+      <SavedRecipes />
+    </Suspense>
   );
 }
 
@@ -62,16 +57,15 @@ async function SavedRecipes() {
     );
   }
 
-  const recipes = favorites.recipeIds.flatMap((id) => recipeById.get(id) ?? []);
+  const recipes = favorites.recipeIds.flatMap((id) => recipeSummaryById.get(id) ?? []);
   // 레시피를 새로 받았을 때 원본에서 빠진 요리가 있을 수 있다.
   const missingCount = favorites.recipeIds.length - recipes.length;
 
   return (
-    <section className="mt-6">
+    <section className="mt-5">
       <RefreshOnReturn />
-      <h2 className="font-bold">
-        저장한 요리 <span className="font-medium text-muted">{favorites.recipeIds.length}</span>
-      </h2>
+      <h2 className="sr-only">저장한 요리</h2>
+      <p className="text-muted">요리 {favorites.recipeIds.length}개 · 최근에 저장한 순서예요.</p>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {recipes.map((recipe) => (
           <li key={recipe.id}>
