@@ -11,7 +11,7 @@ import {
   readFridgeItemForm,
   type FridgeItemErrors,
 } from "@/lib/fridge/fridgeItemForm";
-import { CONNECTION_FAILURE } from "@/lib/fridge/messages";
+import { CONNECTION_FAILURE } from "@/lib/userData/messages";
 import type { ExpiryKind, FridgeItem } from "@/lib/fridge/types";
 
 const EXPIRY_KINDS: ExpiryKind[] = ["use_by", "sell_by"];

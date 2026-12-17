@@ -2,12 +2,9 @@
 
 import { refresh } from "next/cache";
 import { readFridgeItemForm, type FridgeItemErrors } from "@/lib/fridge/fridgeItemForm";
-import {
-  deleteFridgeItem,
-  insertFridgeItem,
-  updateFridgeItem,
-  type WriteResult,
-} from "@/lib/fridge/fridgeStore";
+import { deleteFridgeItem, insertFridgeItem, updateFridgeItem } from "@/lib/fridge/fridgeStore";
+import { SAVE_FAILURE, SIGNED_OUT_FAILURE } from "@/lib/userData/messages";
+import type { WriteResult } from "@/lib/userData/userDb";
 
 export type ActionResult =
   | { status: "done" }
@@ -35,8 +32,8 @@ function finish(result: WriteResult): ActionResult {
     case "notFound":
       return { status: "failed", message: "다른 곳에서 이미 뺀 재료예요. 새로고침해 주세요." };
     case "signedOut":
-      return { status: "failed", message: "로그인이 풀렸어요. 다시 로그인해 주세요." };
+      return SIGNED_OUT_FAILURE;
     case "failed":
-      return { status: "failed", message: "바뀐 내용을 저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요." };
+      return SAVE_FAILURE;
   }
 }

@@ -9,7 +9,7 @@ import {
   getExpiryStatus,
   type ExpiryStatus,
 } from "@/lib/fridge/expiry";
-import { CONNECTION_FAILURE } from "@/lib/fridge/messages";
+import { CONNECTION_FAILURE } from "@/lib/userData/messages";
 import type { FridgeItem } from "@/lib/fridge/types";
 import { ExpiryAdvice } from "./ExpiryAdvice";
 import { FridgeItemForm } from "./FridgeItemForm";
