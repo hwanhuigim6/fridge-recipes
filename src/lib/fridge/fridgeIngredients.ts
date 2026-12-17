@@ -1,0 +1,52 @@
+import { toIngredientKey } from "../recipes/ingredientKey";
+import { describeExpiry, getExpiryStatus, sortByExpiry } from "./expiry";
+import type { FridgeItem } from "./types";
+
+/** 사용자가 직접 켜거나 끈 재료. 열쇠는 재료의 id이고, 손대지 않은 재료는 들어 있지 않다. */
+export type FridgeChoices = Record<string, boolean>;
+
+export type FridgeIngredient = {
+  id: string;
+  name: string;
+  isOn: boolean;
+  /** 소비기한이 지난 재료는 켤 수 없다. */
+  canUse: boolean;
+  /** 기한이 지난 재료에만 있다. 예: "유통기한 2일 지남" */
+  warning: string | null;
+};
+
+/**
+ * 추천에 쓸 냉장고 재료. 이름이 같은 재료가 여러 개면 쓸 수 있는 것 하나만 남긴다.
+ * 유통기한이 지난 재료는 꺼 두고, 사용자가 직접 켜야 쓴다.
+ */
+export function listFridgeIngredients(
+  items: FridgeItem[],
+  today: string,
+  choices: FridgeChoices,
+): FridgeIngredient[] {
+  const best = new Map<string, FridgeItem>();
+  for (const item of sortByExpiry(items)) {
+    const key = toIngredientKey(item.name);
+    const current = best.get(key);
+    if (!current || rankUsability(item, today) < rankUsability(current, today)) best.set(key, item);
+  }
+
+  return [...best.values()].map((item) => {
+    const rank = rankUsability(item, today);
+    const canUse = rank < 2;
+    return {
+      id: item.id,
+      name: item.name,
+      isOn: canUse && (choices[item.id] ?? rank === 0),
+      canUse,
+      warning: rank === 0 ? null : describeExpiry(item, today),
+    };
+  });
+}
+
+/** 0: 그냥 써도 됨, 1: 유통기한이 지남, 2: 소비기한이 지나 쓸 수 없음 */
+function rankUsability(item: FridgeItem, today: string): 0 | 1 | 2 {
+  const status = getExpiryStatus(item, today);
+  if (status === "useByPassed") return 2;
+  return status === "sellByPassed" ? 1 : 0;
+}
