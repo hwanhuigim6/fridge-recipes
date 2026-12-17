@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     console.error("로그인 코드 교환 실패:", error.code, error.message);
     return goTo("/login?error=failed");
   }
-  return goTo("/");
+  return goTo("/fridge");
 }
 
 function goTo(path: string) {

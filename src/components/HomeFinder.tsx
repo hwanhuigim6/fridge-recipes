@@ -20,12 +20,12 @@ export function HomeFinder({ suggestions }: { suggestions: string[] }) {
       {ingredients.length > 0 ? (
         <Link
           href={withQuery("/recipes", toFinderQuery({ ingredients }))}
-          className="mt-5 flex h-13 items-center justify-center rounded-xl bg-leaf font-bold text-white hover:brightness-110"
+          className="button-primary mt-5"
         >
           {ingredients.length}가지 재료로 요리 찾기
         </Link>
       ) : (
-        <p className="mt-5 flex h-13 items-center justify-center rounded-xl border border-dashed border-line text-muted">
+        <p className="mt-5 flex h-12 items-center justify-center rounded-xl border border-dashed border-line text-muted">
           재료를 하나 이상 골라 주세요
         </p>
       )}

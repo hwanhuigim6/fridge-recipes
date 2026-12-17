@@ -53,11 +53,11 @@ export function IngredientPicker({ selected, suggestions, onAdd, onRemove }: Pro
             maxLength={100}
             onChange={() => setNotice("")}
             aria-describedby={`${inputId}-notice`}
-            className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-paper px-4 placeholder:text-muted"
+            className="field flex-1"
           />
           <button
             type="submit"
-            className="h-12 shrink-0 rounded-xl border border-leaf bg-paper px-5 font-medium text-leaf hover:bg-leaf-soft"
+            className="button-secondary shrink-0"
           >
             추가
           </button>

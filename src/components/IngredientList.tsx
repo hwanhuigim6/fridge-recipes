@@ -2,26 +2,61 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { readFinderState } from "@/lib/recipes/finderState";
+import { use } from "react";
+import type { Fridge } from "@/lib/fridge/types";
+import { readFinderState, type FinderState } from "@/lib/recipes/finderState";
 import { WATER } from "@/lib/recipes/ingredientTables";
 import { matchRecipe, toOwnedKeys, type RecipeMatch } from "@/lib/recipes/recommend";
 import type { Ingredient, Need } from "@/lib/recipes/types";
 import { withRo } from "@/lib/text/withRo";
+import { useFridgeSelection } from "./useFridgeSelection";
 
 type Props = { ingredients: Ingredient[]; needs: Need[] };
 
-/** 목록에서 고른 재료를 주소에서 읽어, 같은 계산으로 있는 재료와 없는 재료를 표시한다. */
-export function MatchedIngredientList({ ingredients, needs }: Props) {
-  const state = readFinderState(useSearchParams());
-  const match =
-    state.ingredients.length > 0 ? matchRecipe(needs, toOwnedKeys(state.ingredients), state) : null;
+type MatchedProps = Props & {
+  /** 냉장고로 찾다가 들어온 경우에만 값이 있다. */
+  fridge: Promise<Fridge | null>;
+};
 
-  return <IngredientList ingredients={ingredients} match={match} />;
+/** 목록에서 고른 재료로, 같은 계산을 해서 있는 재료와 없는 재료를 표시한다. */
+export function MatchedIngredientList({ fridge, ...props }: MatchedProps) {
+  const state = readFinderState(useSearchParams());
+
+  if (state.searchBy === "fridge") {
+    return <FridgeIngredientList {...props} state={state} fridge={fridge} />;
+  }
+  return (
+    <IngredientList
+      ingredients={props.ingredients}
+      match={toMatch(props.needs, state.ingredients, state)}
+    />
+  );
 }
 
-type ListProps = { ingredients: Ingredient[]; match: RecipeMatch | null };
+function FridgeIngredientList({ fridge, state, ...props }: MatchedProps & { state: FinderState }) {
+  const selection = useFridgeSelection(use(fridge));
+  const names = selection.status === "loaded" ? selection.names : [];
 
-export function IngredientList({ ingredients, match }: ListProps) {
+  return (
+    <IngredientList
+      ingredients={props.ingredients}
+      match={toMatch(props.needs, names, state)}
+      hasFridgeError={selection.status === "failed"}
+    />
+  );
+}
+
+function toMatch(needs: Need[], ownedNames: string[], state: FinderState): RecipeMatch | null {
+  return ownedNames.length > 0 ? matchRecipe(needs, toOwnedKeys(ownedNames), state) : null;
+}
+
+type ListProps = {
+  ingredients: Ingredient[];
+  match: RecipeMatch | null;
+  hasFridgeError?: boolean;
+};
+
+export function IngredientList({ ingredients, match, hasFridgeError = false }: ListProps) {
   return (
     <>
       <h2 className="text-xl font-bold">
@@ -32,7 +67,12 @@ export function IngredientList({ ingredients, match }: ListProps) {
           </span>
         )}
       </h2>
-      {!match && (
+      {hasFridgeError && (
+        <p className="mt-1 text-sm text-soon">
+          냉장고를 불러오지 못해서 있는 재료를 표시하지 못했어요.
+        </p>
+      )}
+      {!match && !hasFridgeError && (
         <p className="mt-1 text-sm text-muted">
           <Link href="/recipes" className="text-leaf underline underline-offset-2">
             가진 재료를 고르면

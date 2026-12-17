@@ -27,3 +27,15 @@ body {
   outline: 2px solid var(--color-leaf);
   outline-offset: 2px;
 }
+
+@utility button-primary {
+  @apply flex h-12 items-center justify-center rounded-xl bg-leaf px-5 font-bold text-white hover:brightness-110 disabled:opacity-60;
+}
+
+@utility button-secondary {
+  @apply flex h-12 items-center justify-center rounded-xl border border-leaf bg-paper px-5 font-medium text-leaf hover:bg-leaf-soft disabled:opacity-60;
+}
+
+@utility field {
+  @apply h-12 w-full min-w-0 rounded-xl border border-line bg-paper px-4 placeholder:text-muted aria-invalid:border-soon;
+}

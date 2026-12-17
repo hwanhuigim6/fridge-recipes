@@ -26,6 +26,11 @@ describe("레시피 찾기 주소", () => {
     expect(read(toFinderQuery(state))).toEqual(state);
   });
 
+  it("냉장고로 찾을 때는 방법만 주소에 적는다", () => {
+    expect(toFinderQuery({ searchBy: "fridge", excludeSeasonings: true })).toBe("by=fridge");
+    expect(read("by=fridge").searchBy).toBe("fridge");
+  });
+
   it("손으로 고친 주소에서 중복과 빈 재료를 거른다", () => {
     expect(read("have=두부,,계란,달걀,다진,").ingredients).toEqual(["두부", "계란"]);
   });

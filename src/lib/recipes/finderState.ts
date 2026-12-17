@@ -2,7 +2,7 @@ import { addIngredients } from "./ingredientSelection";
 
 /** 레시피 찾기 화면에서 고른 것. 뒤로 가기와 공유가 되도록 주소에 담는다. */
 export type FinderState = {
-  searchBy: "ingredients" | "name";
+  searchBy: "ingredients" | "fridge" | "name";
   ingredients: string[];
   excludeSeasonings: boolean;
   category: string | null;
@@ -11,7 +11,7 @@ export type FinderState = {
 
 export function readFinderState(params: { get(name: string): string | null }): FinderState {
   return {
-    searchBy: params.get("by") === "name" ? "name" : "ingredients",
+    searchBy: readSearchBy(params.get("by")),
     // 주소는 누구나 고칠 수 있으므로, 입력 칸과 같은 규칙으로 중복과 빈 이름을 거른다.
     ingredients: addIngredients([], params.get("have") ?? ""),
     excludeSeasonings: params.get("seasoning") !== "include",
@@ -23,13 +23,18 @@ export function readFinderState(params: { get(name: string): string | null }): F
 /** 처음 상태와 다른 것만 적는다. 모두 처음 상태면 빈 문자열이다. */
 export function toFinderQuery(state: Partial<FinderState>): string {
   const params = new URLSearchParams();
-  if (state.searchBy === "name") params.set("by", "name");
+  // 냉장고 재료는 적지 않는다. 주소는 남에게 보내거나 방문 기록에 남을 수 있다.
+  if (state.searchBy && state.searchBy !== "ingredients") params.set("by", state.searchBy);
   if (state.ingredients?.length) params.set("have", state.ingredients.join(","));
   if (state.excludeSeasonings === false) params.set("seasoning", "include");
   if (state.category) params.set("category", state.category);
   if (state.nameQuery) params.set("q", state.nameQuery);
   // 주소 줄에서 재료 이름이 읽히도록 쉼표는 그대로 둔다.
   return params.toString().replaceAll("%2C", ",");
+}
+
+function readSearchBy(by: string | null): FinderState["searchBy"] {
+  return by === "fridge" || by === "name" ? by : "ingredients";
 }
 
 export function withQuery(path: string, query: string): string {

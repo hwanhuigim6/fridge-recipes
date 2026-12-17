@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_KR } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountMenu } from "@/components/AccountMenu";
+import { BottomTabs, HeaderNav } from "@/components/MainNav";
 import { recipeFile } from "@/data/recipeFile";
 import "./globals.css";
 
@@ -32,12 +33,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Cookable
             </Link>
             <Suspense>
+              <HeaderNav />
+            </Suspense>
+            <Suspense>
               <AccountMenu />
             </Suspense>
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8">{children}</main>
-        <footer className="border-t border-line text-sm text-muted">
+        {/* 휴대폰에서는 아래쪽 메뉴에 가리지 않게 그만큼 띄운다. */}
+        <footer className="mb-[calc(3.5rem+env(safe-area-inset-bottom))] border-t border-line text-sm text-muted sm:mb-0">
           <div className="mx-auto max-w-5xl px-5 py-6">
             레시피와 사진:{" "}
             <a href={SOURCE_URL} className="underline underline-offset-2 hover:text-ink">
@@ -47,6 +52,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             레시피 기준일 {recipeFile.collectedOn}
           </div>
         </footer>
+        <Suspense>
+          <BottomTabs />
+        </Suspense>
       </body>
     </html>
   );

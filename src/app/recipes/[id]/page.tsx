@@ -5,6 +5,7 @@ import { BackLink, BackToListLink } from "@/components/BackToListLink";
 import { IngredientList, MatchedIngredientList } from "@/components/IngredientList";
 import { RecipePhoto } from "@/components/RecipePhoto";
 import { recipeFile } from "@/data/recipeFile";
+import { loadFridge } from "@/lib/fridge/fridgeStore";
 import type { Nutrition, Recipe } from "@/lib/recipes/types";
 
 type Props = PageProps<"/recipes/[id]">;
@@ -21,7 +22,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: recipe.name, description: `${recipe.name}의 재료와 만드는 법, 영양 정보` };
 }
 
-export default async function RecipePage({ params }: Props) {
+/** 냉장고로 찾다가 들어온 경우에만 DB를 읽는다. */
+async function loadFridgeIfChosen(searchParams: Props["searchParams"]) {
+  return (await searchParams).by === "fridge" ? loadFridge() : null;
+}
+
+export default async function RecipePage({ params, searchParams }: Props) {
   const recipe = recipeById.get((await params).id);
   if (!recipe) notFound();
 
@@ -44,7 +50,11 @@ export default async function RecipePage({ params }: Props) {
 
       <section className="mt-8">
         <Suspense fallback={<IngredientList ingredients={ingredients} match={null} />}>
-          <MatchedIngredientList ingredients={ingredients} needs={needs} />
+          <MatchedIngredientList
+            ingredients={ingredients}
+            needs={needs}
+            fridge={loadFridgeIfChosen(searchParams)}
+          />
         </Suspense>
       </section>
 
