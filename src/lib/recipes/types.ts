@@ -9,6 +9,14 @@ export type ParsedIngredient = {
   group: string | null;
 };
 
+export type Ingredient = ParsedIngredient & {
+  /** 다른 이름과 맞춰 볼 표준명. 예: "소고기" */
+  key: string;
+};
+
+/** 일치율을 셀 때 쓰는 재료 한 종류 */
+export type Need = { key: string; isSeasoning: boolean };
+
 export type Nutrition = {
   kcal: number | null;
   carb: number | null;
@@ -24,7 +32,9 @@ export type Recipe = {
   method: string;
   nutrition: Nutrition;
   image: { small: string | null; large: string | null };
-  ingredients: ParsedIngredient[];
+  ingredients: Ingredient[];
+  /** 중복을 없앤 재료 종류. 목록과 상세가 함께 쓴다. */
+  needs: Need[];
   rawIngredients: string;
   steps: { text: string; image: string | null }[];
   tip: string | null;

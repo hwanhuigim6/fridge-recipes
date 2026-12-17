@@ -1,7 +1,9 @@
 import type { RawRecipe } from "../foodsafety/collectRecipes";
 import { ingredientFixes } from "./ingredientFixes";
+import { toIngredientKey } from "./ingredientKey";
+import { SEASONINGS } from "./ingredientTables";
 import { parseIngredients } from "./parseIngredients";
-import type { Nutrition, Recipe } from "./types";
+import type { Ingredient, Need, Nutrition, Recipe } from "./types";
 
 const STEP_COUNT = 20;
 
@@ -10,6 +12,10 @@ export function toRecipe(raw: RawRecipe): { recipe: Recipe; problems: string[] }
   const rawIngredients = raw.RCP_PARTS_DTLS ?? "";
   const fixed = applyFixes(id, rawIngredients);
   const parsed = parseIngredients(fixed.text);
+  const ingredients = parsed.ingredients.map((ingredient) => ({
+    ...ingredient,
+    key: toIngredientKey(ingredient.name),
+  }));
 
   const recipe: Recipe = {
     id,
@@ -18,12 +24,18 @@ export function toRecipe(raw: RawRecipe): { recipe: Recipe; problems: string[] }
     method: raw.RCP_WAY2?.trim() ?? "",
     nutrition: toNutrition(raw),
     image: { small: toHttps(raw.ATT_FILE_NO_MAIN), large: toHttps(raw.ATT_FILE_NO_MK) },
-    ingredients: parsed.ingredients,
+    ingredients,
+    needs: toNeeds(ingredients),
     rawIngredients,
     steps: toSteps(raw),
     tip: cleanTip(raw.RCP_NA_TIP ?? ""),
   };
   return { recipe, problems: [...fixed.problems, ...parsed.problems] };
+}
+
+function toNeeds(ingredients: Ingredient[]): Need[] {
+  const keys = new Set(ingredients.map(({ key }) => key).filter(Boolean));
+  return [...keys].map((key) => ({ key, isSeasoning: SEASONINGS.has(key) }));
 }
 
 function applyFixes(id: number, text: string): { text: string; problems: string[] } {
