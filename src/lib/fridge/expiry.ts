@@ -4,7 +4,7 @@ export type ExpiryStatus = "useByPassed" | "sellByPassed" | "soon" | "fresh" | "
 
 type Dated = Pick<FridgeItem, "expiresOn" | "expiryKind">;
 
-const SOON_DAYS = 3;
+export const SOON_DAYS = 3;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const EXPIRY_KIND_NAMES: Record<ExpiryKind, string> = {
@@ -37,6 +37,13 @@ export function sortByExpiry<T extends Pick<FridgeItem, "expiresOn" | "name">>(i
     }
     return a.name.localeCompare(b.name, "ko");
   });
+}
+
+/** 홈에서 먼저 알려 줄 재료. 받은 순서를 지킨다. */
+export function findUrgentItems<T extends Dated>(items: T[], today: string) {
+  const pick = (...statuses: ExpiryStatus[]) =>
+    items.filter((item) => statuses.includes(getExpiryStatus(item, today)));
+  return { soon: pick("soon"), passed: pick("useByPassed", "sellByPassed") };
 }
 
 function countDaysLeft(expiresOn: string, today: string): number {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeExpiry, getExpiryStatus, sortByExpiry } from "./expiry";
+import { describeExpiry, findUrgentItems, getExpiryStatus, sortByExpiry } from "./expiry";
 
 const useBy = (expiresOn: string | null) => ({ expiresOn, expiryKind: "use_by" as const });
 const sellBy = (expiresOn: string | null) => ({ expiresOn, expiryKind: "sell_by" as const });
@@ -53,5 +53,21 @@ describe("정렬", () => {
       "감자",
       "소금",
     ]);
+  });
+});
+
+describe("홈에서 먼저 알려 줄 재료", () => {
+  it("3일 안에 끝나는 재료와 지난 재료를 나누고, 나머지는 뺀다", () => {
+    const items = [
+      { name: "우유", ...sellBy("2026-12-10") },
+      { name: "두부", ...useBy("2026-12-16") },
+      { name: "달걀", ...useBy("2026-12-17") },
+      { name: "감자", ...sellBy("2026-12-20") },
+      { name: "치즈", ...useBy("2026-12-21") },
+      { name: "소금", ...useBy(null) },
+    ];
+    const { soon, passed } = findUrgentItems(items, "2026-12-17");
+    expect(soon.map(({ name }) => name)).toEqual(["달걀", "감자"]);
+    expect(passed.map(({ name }) => name)).toEqual(["우유", "두부"]);
   });
 });

@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { HomeFinder } from "@/components/HomeFinder";
+import { HomeFridge } from "@/components/HomeFridge";
 import { RecipeCard } from "@/components/RecipeCard";
 import { recipeSummaries } from "@/data/recipeSummaries";
 import { listIngredientNames } from "@/lib/recipes/ingredientSelection";
@@ -15,6 +17,11 @@ export default function Home() {
         요리부터 보여 드려요.
       </p>
       <HomeFinder suggestions={listIngredientNames(recipeSummaries)} />
+
+      {/* 늦게 도착하므로, 고르던 재료 버튼이 밀리지 않게 그 아래에 둔다. */}
+      <Suspense>
+        <HomeFridge />
+      </Suspense>
 
       <div className="mt-12 flex items-baseline justify-between gap-4">
         <h2 className="text-xl font-bold">레시피 둘러보기</h2>
