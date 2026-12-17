@@ -10,15 +10,17 @@ import { CONNECTION_FAILURE } from "@/lib/userData/messages";
 import { Field } from "./Field";
 import { RatingInput } from "./Rating";
 
-type Props = {
+type Done = { status: "done" };
+
+type Props<Saved extends Done> = {
   /** 고칠 기록. 없으면 새로 적는다. */
   log?: CookLog;
-  save: (form: FormData) => Promise<CookLogSaveResult>;
-  onSaved: (cookedOn: string) => void;
+  save: (form: FormData) => Promise<Saved | Exclude<CookLogSaveResult, Done>>;
+  onSaved: (cookedOn: string, saved: Saved) => void;
   onClose: () => void;
 };
 
-export function CookLogForm({ log, save, onSaved, onClose }: Props) {
+export function CookLogForm<Saved extends Done>({ log, save, onSaved, onClose }: Props<Saved>) {
   const id = useId();
   // 눌러서 여는 폼이라 서버에서 미리 그려지지 않는다. 열었을 때의 오늘 날짜를 쓴다.
   const [today] = useState(() => getToday(new Date()));
@@ -38,7 +40,7 @@ export function CookLogForm({ log, save, onSaved, onClose }: Props) {
       const result = await save(formData).catch(() => CONNECTION_FAILURE);
       if (result.status === "invalid") return setErrors(result.errors);
       if (result.status === "failed") return setFailure(result.message);
-      onSaved(checked.input.cookedOn);
+      onSaved(checked.input.cookedOn, result);
     });
   }
 

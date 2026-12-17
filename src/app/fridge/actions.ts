@@ -1,7 +1,7 @@
 "use server";
 
 import { readFridgeItemForm, type FridgeItemErrors } from "@/lib/fridge/fridgeItemForm";
-import { deleteFridgeItem, insertFridgeItem, updateFridgeItem } from "@/lib/fridge/fridgeStore";
+import { deleteFridgeItems, insertFridgeItem, updateFridgeItem } from "@/lib/fridge/fridgeStore";
 import { finishWrite } from "@/lib/userData/finishWrite";
 import type { ActionResult } from "@/lib/userData/messages";
 
@@ -17,8 +17,6 @@ export async function saveFridgeItem(id: string | null, form: FormData): Promise
   return finishWrite(result, ALREADY_REMOVED);
 }
 
-export async function removeFridgeItem(id: string): Promise<ActionResult> {
-  const result = await deleteFridgeItem(id);
-  // 다른 기기에서 먼저 뺀 재료다. 원하던 대로 되었으므로 목록만 새로 보여 준다.
-  return finishWrite(result === "notFound" ? "done" : result, ALREADY_REMOVED);
+export async function removeFridgeItems(ids: string[]): Promise<ActionResult> {
+  return finishWrite(await deleteFridgeItems(ids), ALREADY_REMOVED);
 }

@@ -43,17 +43,13 @@ export async function updateFridgeItem(id: string, input: FridgeItemInput): Prom
   return toWriteResult("냉장고 재료 수정", error, data?.length ?? 0);
 }
 
-export async function deleteFridgeItem(id: string): Promise<WriteResult> {
+export async function deleteFridgeItems(ids: string[]): Promise<WriteResult> {
   const { supabase, problem } = await openUserDb();
   if (problem) return problem;
 
-  const { data, error } = await supabase
-    .from(TABLE)
-    .delete()
-    .eq("id", id)
-    .select("id")
-    .abortSignal(dbTimeout());
-  return toWriteResult("냉장고 재료 삭제", error, data?.length ?? 0);
+  const { error } = await supabase.from(TABLE).delete().in("id", ids).abortSignal(dbTimeout());
+  // 다른 기기에서 먼저 뺐어도 원하던 대로 된 것이라, 지워진 수는 보지 않는다.
+  return toWriteResult("냉장고 재료 삭제", error, 1);
 }
 
 function toRow({ name, expiresOn, expiryKind, memo }: FridgeItemInput) {

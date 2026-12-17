@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { removeFridgeItem } from "@/app/fridge/actions";
+import { removeFridgeItems } from "@/app/fridge/actions";
 import { formatDate } from "@/lib/date/koreanDate";
 import {
   EXPIRY_KIND_NAMES,
@@ -87,7 +87,7 @@ export function FridgeItemRow({ item, today, suggestions }: Props) {
           question="냉장고에서 뺄까요?"
           label="빼기"
           busyLabel="빼는 중…"
-          remove={() => removeFridgeItem(item.id)}
+          remove={() => removeFridgeItems([item.id])}
           onCancel={showList}
         />
       ) : (
