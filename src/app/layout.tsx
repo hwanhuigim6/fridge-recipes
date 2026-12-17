@@ -18,7 +18,7 @@ const SOURCE_URL =
   "https://www.foodsafetykorea.go.kr/api/openApiInfo.do?menu_grp=MENU_GRP31&menu_no=661&show_cnt=10&start_idx=1&svc_no=COOKRCP01";
 
 export const metadata: Metadata = {
-  title: "냉장고 파먹기",
+  title: { default: "Cookable · 냉장고 재료로 찾는 레시피", template: "%s · Cookable" },
   description: "냉장고에 있는 재료로 만들 수 있는 요리를 찾아 주는 서비스",
 };
 
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b border-line bg-paper">
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5">
             <Link href="/" className="shrink-0 text-lg font-bold">
-              냉장고 파먹기
+              Cookable
             </Link>
             <Suspense>
               <AccountMenu />
