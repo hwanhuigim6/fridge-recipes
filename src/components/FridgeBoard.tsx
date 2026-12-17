@@ -10,8 +10,10 @@ import { FridgeItemForm } from "./FridgeItemForm";
 import { FridgeItemRow } from "./FridgeItemRow";
 import { RefreshOnReturn } from "./RefreshOnReturn";
 
+const PASSED: ExpiryStatus[] = ["useByPassed", "sellByPassed"];
+
 const SHELVES: { title: string; statuses: ExpiryStatus[] }[] = [
-  { title: "기한이 지났어요", statuses: ["useByPassed", "sellByPassed"] },
+  { title: "기한이 지났어요", statuses: PASSED },
   { title: "먼저 쓰세요", statuses: ["soon"] },
   { title: "아직 여유 있어요", statuses: ["fresh"] },
   { title: "기한을 적지 않았어요", statuses: ["none"] },
@@ -79,6 +81,20 @@ export function FridgeBoard({ items, today, suggestions }: Props) {
             <h2 className="font-bold">
               {title} <span className="font-medium text-muted">{shelf.length}</span>
             </h2>
+            {statuses === PASSED && (
+              <p className="text-sm text-muted">
+                먹어도 되는지는{" "}
+                <a
+                  href="https://www.korea.kr/news/healthView.do?newsId=148911057"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-leaf underline underline-offset-2"
+                >
+                  식약처 안내<span className="sr-only"> (새 창)</span>
+                </a>
+                를 따랐어요.
+              </p>
+            )}
             <ul className="mt-2 divide-y divide-line rounded-xl border border-b-4 border-line bg-paper">
               {shelf.map((item) => (
                 <FridgeItemRow key={item.id} item={item} today={today} suggestions={suggestions} />

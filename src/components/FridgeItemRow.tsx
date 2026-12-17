@@ -11,6 +11,7 @@ import {
 } from "@/lib/fridge/expiry";
 import { CONNECTION_FAILURE } from "@/lib/fridge/messages";
 import type { FridgeItem } from "@/lib/fridge/types";
+import { ExpiryAdvice } from "./ExpiryAdvice";
 import { FridgeItemForm } from "./FridgeItemForm";
 
 const BADGE_COLORS: Record<ExpiryStatus, string> = {
@@ -81,7 +82,11 @@ export function FridgeItemRow({ item, today, suggestions }: Props) {
           </div>
         )}
       </div>
-      {mode === "remove" && <RemoveConfirm id={item.id} onCancel={showList} />}
+      {mode === "remove" ? (
+        <RemoveConfirm id={item.id} onCancel={showList} />
+      ) : (
+        <ExpiryAdvice item={item} status={status} />
+      )}
     </li>
   );
 }
