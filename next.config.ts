@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import { readSupabaseConfig } from "./src/lib/supabase/config";
+
+// 로그인 설정이 잘못되었으면 배포하기 전에 빌드를 멈춘다.
+readSupabaseConfig(process.env);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,

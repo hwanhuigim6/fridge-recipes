@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_KR } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
+import { AccountMenu } from "@/components/AccountMenu";
 import { recipeFile } from "@/data/recipeFile";
 import "./globals.css";
 
@@ -25,10 +27,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ko" className={plex.variable}>
       <body className="flex min-h-dvh flex-col font-sans">
         <header className="border-b border-line bg-paper">
-          <div className="mx-auto flex h-14 max-w-5xl items-center px-5">
-            <Link href="/" className="text-lg font-bold">
+          <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-5">
+            <Link href="/" className="shrink-0 text-lg font-bold">
               냉장고 파먹기
             </Link>
+            <Suspense>
+              <AccountMenu />
+            </Suspense>
           </div>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8">{children}</main>
