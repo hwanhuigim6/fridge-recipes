@@ -40,6 +40,12 @@ export type Recipe = {
   tip: string | null;
 };
 
+/** 목록과 추천에 쓰는 가벼운 형식. 브라우저로 보낸다. */
+export type RecipeSummary = Pick<Recipe, "id" | "name" | "category" | "needs"> & {
+  image: string | null;
+  kcal: number | null;
+};
+
 /** 수집 스크립트가 만들고 앱이 읽는 파일의 형식 */
 export type RecipeFile = {
   /** 레시피를 받은 날(한국 시간). 화면의 "레시피 기준일"에 쓴다. */

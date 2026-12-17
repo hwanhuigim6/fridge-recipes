@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { BackLink, BackToListLink } from "@/components/BackToListLink";
+import { IngredientList, MatchedIngredientList } from "@/components/IngredientList";
+import { RecipePhoto } from "@/components/RecipePhoto";
+import { recipeFile } from "@/data/recipeFile";
+import type { Nutrition, Recipe } from "@/lib/recipes/types";
+
+type Props = PageProps<"/recipes/[id]">;
+
+const recipeById = new Map(recipeFile.recipes.map((recipe) => [String(recipe.id), recipe]));
+
+export function generateStaticParams() {
+  return [...recipeById.keys()].map((id) => ({ id }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const recipe = recipeById.get((await params).id);
+  if (!recipe) return {};
+  return { title: recipe.name, description: `${recipe.name}의 재료와 만드는 법, 영양 정보` };
+}
+
+export default async function RecipePage({ params }: Props) {
+  const recipe = recipeById.get((await params).id);
+  if (!recipe) notFound();
+
+  const { name, category, method, nutrition, image, ingredients, needs, steps, tip } = recipe;
+  const kcal = nutrition.kcal !== null && `${nutrition.kcal}kcal`;
+
+  return (
+    <article className="mx-auto max-w-3xl">
+      <Suspense fallback={<BackLink href="/recipes" />}>
+        <BackToListLink />
+      </Suspense>
+      <RecipePhoto
+        src={image.large}
+        alt={`${name} 사진`}
+        loading="eager"
+        className="mt-2 aspect-[4/3] w-full rounded-xl sm:aspect-[16/9]"
+      />
+      <h1 className="mt-5 text-3xl leading-tight font-bold tracking-tight">{name}</h1>
+      <p className="mt-1 text-muted">{[category, method, kcal].filter(Boolean).join(" · ")}</p>
+
+      <section className="mt-8">
+        <Suspense fallback={<IngredientList ingredients={ingredients} match={null} />}>
+          <MatchedIngredientList ingredients={ingredients} needs={needs} />
+        </Suspense>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-bold">만드는 법</h2>
+        <Steps name={name} steps={steps} />
+      </section>
+
+      {tip && (
+        <section className="mt-10 rounded-xl bg-leaf-soft p-5">
+          <h2 className="font-bold text-leaf">요리 팁</h2>
+          <p className="mt-1.5 leading-relaxed">{tip}</p>
+        </section>
+      )}
+
+      <section className="mt-10">
+        <h2 className="text-xl font-bold">영양 정보</h2>
+        <NutritionTable nutrition={nutrition} />
+      </section>
+    </article>
+  );
+}
+
+function Steps({ name, steps }: Pick<Recipe, "name" | "steps">) {
+  if (steps.length === 0) {
+    return <p className="mt-3 text-muted">원본 자료에 만드는 법이 적혀 있지 않아요.</p>;
+  }
+  return (
+    <ol className="mt-4 space-y-3">
+      {steps.map((step, index) => (
+        <li key={index} className="rounded-xl border border-line bg-paper p-4 sm:flex sm:gap-5">
+          {step.image && (
+            <RecipePhoto
+              src={step.image}
+              alt={`${name} ${index + 1}단계 사진`}
+              className="mb-3 aspect-[4/3] w-full rounded-lg sm:mb-0 sm:w-56 sm:shrink-0"
+            />
+          )}
+          <div>
+            <p className="font-bold text-leaf">{index + 1}단계</p>
+            <p className="mt-1 leading-relaxed">{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function NutritionTable({ nutrition }: { nutrition: Nutrition }) {
+  const rows = [
+    ["열량", nutrition.kcal, "kcal"],
+    ["탄수화물", nutrition.carb, "g"],
+    ["단백질", nutrition.protein, "g"],
+    ["지방", nutrition.fat, "g"],
+    ["나트륨", nutrition.sodium, "mg"],
+  ] as const;
+
+  return (
+    <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-5">
+      {rows.map(([label, value, unit]) => (
+        <div key={label} className="bg-paper px-4 py-3 first:col-span-2 sm:first:col-span-1">
+          <dt className="text-sm text-muted">{label}</dt>
+          <dd className="font-bold">{value === null ? "정보 없음" : `${value}${unit}`}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

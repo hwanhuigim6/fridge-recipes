@@ -6,12 +6,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import type { RawRecipe } from "../src/lib/foodsafety/collectRecipes";
 import { toRecipe } from "../src/lib/recipes/toRecipe";
+import { toSummary } from "../src/lib/recipes/toSummary";
 import type { Recipe, RecipeFile } from "../src/lib/recipes/types";
 import {
   RAW_FILE,
   RAW_SAMPLE_FILE,
   RECIPE_FILE,
   REPORT_FILE,
+  SUMMARY_FILE,
   replaceFile,
   type RawFile,
 } from "./paths";
@@ -89,6 +91,7 @@ function main() {
   const file: RecipeFile = { collectedOn, recipes: usable.map(({ recipe }) => recipe) };
 
   replaceFile(RECIPE_FILE, JSON.stringify(file));
+  replaceFile(SUMMARY_FILE, JSON.stringify(file.recipes.map(toSummary)));
   replaceFile(REPORT_FILE, buildReport(converted));
 
   const suspicious = converted.filter(({ problems }) => problems.length > 0).length;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { recipeFile } from "../../data/recipeFile";
 import { toIngredientKey } from "./ingredientKey";
-import { SEASONINGS } from "./ingredientTables";
+import { SEASONINGS, WATER } from "./ingredientTables";
 import { matchRecipe, recommend, toOwnedKeys } from "./recommend";
 
 const withSeasonings = { excludeSeasonings: false };
@@ -53,6 +53,11 @@ describe("matchRecipe", () => {
     const needed = ["소금", "간장", "두부", "달걀"];
     expect(matchOf(owned, needed)?.rate).toBe(0.5);
     expect(matchOf(owned, needed, withoutSeasonings)).toMatchObject({ have: ["두부"], rate: 0.5 });
+  });
+
+  it("물은 누구나 있으므로 양념을 셀 때도 세지 않는다", () => {
+    expect(matchOf(["두부"], ["두부", "물"])).toEqual({ have: ["두부"], missing: [], rate: 1 });
+    expect(matchOf(["물"], ["물", "소금"])).toMatchObject({ have: [], rate: 0 });
   });
 
   it("양념을 빼면 남는 재료가 없는 레시피는 계산하지 않는다", () => {
@@ -118,7 +123,7 @@ describe("전체 레시피", () => {
 
       const wrong = result.items.filter(({ recipe: { ingredients }, match }) => {
         const lines = ingredients.filter(
-          ({ key }) => !(options.excludeSeasonings && SEASONINGS.has(key)),
+          ({ key }) => key !== WATER && !(options.excludeSeasonings && SEASONINGS.has(key)),
         );
         const have = new Set(lines.filter(({ key }) => owned.has(key)).map(({ key }) => key));
         const all = new Set(lines.map(({ key }) => key));

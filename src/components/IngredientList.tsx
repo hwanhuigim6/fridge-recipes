@@ -1,0 +1,101 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { readFinderState } from "@/lib/recipes/finderState";
+import { WATER } from "@/lib/recipes/ingredientTables";
+import { matchRecipe, toOwnedKeys, type RecipeMatch } from "@/lib/recipes/recommend";
+import type { Ingredient, Need } from "@/lib/recipes/types";
+import { withRo } from "@/lib/text/withRo";
+
+type Props = { ingredients: Ingredient[]; needs: Need[] };
+
+/** 목록에서 고른 재료를 주소에서 읽어, 같은 계산으로 있는 재료와 없는 재료를 표시한다. */
+export function MatchedIngredientList({ ingredients, needs }: Props) {
+  const state = readFinderState(useSearchParams());
+  const match =
+    state.ingredients.length > 0 ? matchRecipe(needs, toOwnedKeys(state.ingredients), state) : null;
+
+  return <IngredientList ingredients={ingredients} match={match} />;
+}
+
+type ListProps = { ingredients: Ingredient[]; match: RecipeMatch | null };
+
+export function IngredientList({ ingredients, match }: ListProps) {
+  return (
+    <>
+      <h2 className="text-xl font-bold">
+        재료{" "}
+        {match && (
+          <span className="text-base font-medium text-muted">
+            {match.have.length + match.missing.length}가지 중 {match.have.length}가지 있음
+          </span>
+        )}
+      </h2>
+      {!match && (
+        <p className="mt-1 text-sm text-muted">
+          <Link href="/recipes" className="text-leaf underline underline-offset-2">
+            가진 재료를 고르면
+          </Link>{" "}
+          있는 재료와 없는 재료를 나눠 보여 드려요.
+        </p>
+      )}
+      {groupIngredients(ingredients).map(({ group, items }, index) => (
+        <div key={index} className="mt-4">
+          {group && <h3 className="text-sm font-bold text-muted">{group}</h3>}
+          <ul>
+            {items.map((ingredient, itemIndex) => (
+              <IngredientRow key={itemIndex} ingredient={ingredient} match={match} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+}
+
+function IngredientRow({ ingredient, match }: { ingredient: Ingredient; match: RecipeMatch | null }) {
+  const { name, note, amount, key } = ingredient;
+  const substitute = match?.missing.find((item) => item.key === key)?.substitute;
+
+  return (
+    <li className="flex items-start justify-between gap-4 border-b border-line py-2.5">
+      <div className="min-w-0">
+        {name}
+        {note && ` (${note})`} {amount && <span className="text-muted">{amount}</span>}
+        {substitute && <p className="text-sm text-muted">{substitute.reason}</p>}
+      </div>
+      {match && key !== WATER && <StatusTag ingredientKey={key} match={match} />}
+    </li>
+  );
+}
+
+function StatusTag({ ingredientKey, match }: { ingredientKey: string; match: RecipeMatch }) {
+  const tagClass = "shrink-0 rounded-md px-2 py-0.5 text-sm font-medium";
+  if (match.have.includes(ingredientKey)) {
+    return <span className={`${tagClass} bg-leaf-soft text-leaf`}>있음</span>;
+  }
+
+  const missing = match.missing.find(({ key }) => key === ingredientKey);
+  // 계산에서 뺀 재료를 "없음"으로 보여 주면 위의 "n가지 중 n가지"와 맞지 않는다.
+  if (!missing) return <span className="shrink-0 py-0.5 text-sm text-muted">기본 양념</span>;
+  if (missing.substitute) {
+    return (
+      <span className={`${tagClass} bg-soon-soft text-soon`}>
+        {withRo(missing.substitute.key)} 대신 가능
+      </span>
+    );
+  }
+  return <span className={`${tagClass} bg-line/60 text-muted`}>없음</span>;
+}
+
+/** 원문의 순서를 지키면서, 이어지는 같은 소제목끼리 묶는다. */
+function groupIngredients(ingredients: Ingredient[]) {
+  const groups: { group: string | null; items: Ingredient[] }[] = [];
+  for (const ingredient of ingredients) {
+    const last = groups.at(-1);
+    if (last && last.group === ingredient.group) last.items.push(ingredient);
+    else groups.push({ group: ingredient.group, items: [ingredient] });
+  }
+  return groups;
+}

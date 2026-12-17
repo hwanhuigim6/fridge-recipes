@@ -1,5 +1,5 @@
 import { toIngredientKey } from "./ingredientKey";
-import { SEASONINGS, SUBSTITUTES } from "./ingredientTables";
+import { SEASONINGS, SUBSTITUTES, WATER } from "./ingredientTables";
 import type { Need, Recipe } from "./types";
 
 type MissingIngredient = {
@@ -32,7 +32,9 @@ export function matchRecipe(
   owned: ReadonlySet<string>,
   { excludeSeasonings }: MatchOptions,
 ): RecipeMatch | null {
-  const counted = needs.filter(({ isSeasoning }) => !(excludeSeasonings && isSeasoning));
+  const counted = needs.filter(
+    ({ key, isSeasoning }) => key !== WATER && !(excludeSeasonings && isSeasoning),
+  );
   if (counted.length === 0) return null;
 
   const have = counted.filter(({ key }) => owned.has(key)).map(({ key }) => key);
@@ -49,7 +51,7 @@ export function recommend<T extends Pick<Recipe, "name" | "needs">>(
 ): Recommendation<T> {
   const owned = toOwnedKeys(ownedNames);
   const hasCountedIngredient = [...owned].some(
-    (key) => !(options.excludeSeasonings && SEASONINGS.has(key)),
+    (key) => key !== WATER && !(options.excludeSeasonings && SEASONINGS.has(key)),
   );
   if (!hasCountedIngredient) return { status: "noIngredients" };
 

@@ -7,6 +7,9 @@
   --color-ink: #12231e;
   --color-muted: #587069;
   --color-leaf: #0b6b4f;
+  --color-leaf-soft: #d9eee5;
+  --color-soon: #b4440b;
+  --color-soon-soft: #fdeadb;
   --color-kakao: #fee500;
 
   --font-sans: var(--font-plex), "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
@@ -18,4 +21,9 @@ body {
   /* 한국어 단어가 줄 끝에서 잘리지 않게 한다. */
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 2px;
 }

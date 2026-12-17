@@ -257,12 +257,15 @@ export const SYNONYMS: Record<string, string[]> = {
   아몬드슬라이스: ["슬라이스아몬드"],
 };
 
+/** 누구나 가지고 있으므로 있는 재료로도, 없는 재료로도 세지 않는다. */
+export const WATER = "물";
+
 /**
  * 기본 양념(표준명). 대부분의 집에 있거나, 없어도 다른 양념으로 만들 수 있는 것.
  * "기본 양념 빼기"를 켜면 일치율에서 뺀다.
  */
 export const SEASONINGS = new Set([
-  "물",
+  WATER,
   "소금",
   "설탕",
   "후추",

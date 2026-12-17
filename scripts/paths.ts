@@ -5,6 +5,7 @@ export const RAW_FILE = "data/recipes.raw.json";
 export const RAW_SAMPLE_FILE = "data/recipes.raw.sample.json";
 export const REPORT_FILE = "data/ingredient-report.md";
 export const RECIPE_FILE = "src/data/recipes.json";
+export const SUMMARY_FILE = "src/data/recipeSummaries.json";
 
 /** 원본 응답과 받은 날을 함께 저장한 파일의 형식 */
 export type RawFile<Row> = { collectedOn: string; rows: Row[] };

@@ -1,26 +1,32 @@
+import Link from "next/link";
+import { HomeFinder } from "@/components/HomeFinder";
 import { RecipeCard } from "@/components/RecipeCard";
-import { recipeFile } from "@/data/recipeFile";
+import { recipeSummaries } from "@/data/recipeSummaries";
+import { listIngredientNames } from "@/lib/recipes/ingredientSelection";
 
-const SHOWN_RECIPES = 12;
+const SHOWN_RECIPES = 6;
 
 export default function Home() {
-  const { recipes } = recipeFile;
-
   return (
     <>
-      <h1 className="text-3xl leading-tight font-bold tracking-tight">
-        냉장고에 있는 재료로
-        <br />
-        오늘 먹을 요리를 찾아요
-      </h1>
-      <p className="mt-3 text-muted">
-        재료와 만드는 법, 영양 정보가 담긴 레시피 {recipes.length.toLocaleString("ko-KR")}개를
-        모았어요.
+      <h1 className="text-3xl leading-tight font-bold tracking-tight">냉장고에 뭐가 있나요?</h1>
+      <p className="mt-2 mb-6 text-muted">
+        재료를 고르면 레시피 {recipeSummaries.length.toLocaleString("ko-KR")}개 중에서 많이 맞는
+        요리부터 보여 드려요.
       </p>
+      <HomeFinder suggestions={listIngredientNames(recipeSummaries)} />
 
-      <h2 className="mt-10 text-xl font-bold">레시피 둘러보기</h2>
+      <div className="mt-12 flex items-baseline justify-between gap-4">
+        <h2 className="text-xl font-bold">레시피 둘러보기</h2>
+        <Link
+          href="/recipes?by=name"
+          className="shrink-0 font-medium text-leaf underline underline-offset-4"
+        >
+          이름으로 찾기
+        </Link>
+      </div>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {recipes.slice(0, SHOWN_RECIPES).map((recipe) => (
+        {recipeSummaries.slice(0, SHOWN_RECIPES).map((recipe) => (
           <li key={recipe.id}>
             <RecipeCard recipe={recipe} />
           </li>
