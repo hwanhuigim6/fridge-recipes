@@ -14,6 +14,7 @@ import {
 } from "@/lib/recipes/ingredientSelection";
 import { recommend } from "@/lib/recipes/recommend";
 import { searchByName } from "@/lib/recipes/searchByName";
+import type { RecipeSummary } from "@/lib/recipes/types";
 import { FridgePicker } from "./FridgePicker";
 import { Guide } from "./Guide";
 import { IngredientPicker } from "./IngredientPicker";
@@ -122,7 +123,7 @@ function NameFinder({ state }: FinderProps) {
 }
 
 function FridgeFinder({ state, fridge }: FinderProps & { fridge: Promise<Fridge> }) {
-  const selection = useFridgeSelection(use(fridge));
+  const selection = useFridgeSelection(use(fridge), state.focusId);
 
   if (selection.status === "signedOut") {
     return (
@@ -150,7 +151,19 @@ function FridgeFinder({ state, fridge }: FinderProps & { fridge: Promise<Fridge>
       <RefreshOnReturn />
       <FridgePicker ingredients={selection.ingredients} />
       <Filters state={state} />
-      <IngredientResults state={state} names={selection.names}>
+      {selection.focus && (
+        <p className="mt-4 flex flex-wrap items-center gap-x-3">
+          {selection.focus.name} 넣은 요리만 보고 있어요.
+          <button
+            type="button"
+            onClick={() => updateFinder(() => ({ focusId: null }))}
+            className="min-h-10 text-leaf underline underline-offset-2"
+          >
+            모두 보기
+          </button>
+        </p>
+      )}
+      <IngredientResults state={state} names={selection.names} focusName={selection.focus?.name}>
         위에서 쓸 재료를 하나 이상 켜 주세요.
       </IngredientResults>
     </>
@@ -198,13 +211,20 @@ function Filters({ state }: FinderProps) {
 
 type IngredientResultsProps = FinderProps & {
   names: string[];
+  /** 있으면 이 재료가 들어가는 요리만 보여 준다. */
+  focusName?: string;
   /** 재료를 하나도 고르지 않았을 때의 안내 */
   children: string;
 };
 
-function IngredientResults({ state, names, children }: IngredientResultsProps) {
+function IngredientResults({ state, names, focusName, children }: IngredientResultsProps) {
   const unused = names.filter((name) => !ALL_KEYS.has(toIngredientKey(name)));
-  const result = recommend(inCategory(state.category), names, state);
+  const recipes = inCategory(state.category);
+  const result = recommend(
+    focusName ? recipes.filter((recipe) => usesIngredient(recipe, focusName)) : recipes,
+    names,
+    state,
+  );
   const query = toFinderQuery(state);
 
   return (
@@ -224,7 +244,7 @@ function IngredientResults({ state, names, children }: IngredientResultsProps) {
         <RecipeResults
           // 고른 것이 바뀌면 "더 보기"로 늘린 개수를 처음으로 되돌린다.
           key={`${query} ${names.join(",")}`}
-          title={`고른 재료가 들어가는 요리 ${result.items.length.toLocaleString("ko-KR")}개`}
+          title={`${focusName ? `${focusName} 넣은` : "고른 재료가 들어가는"} 요리 ${result.items.length.toLocaleString("ko-KR")}개`}
           note="많이 맞는 순서예요."
           items={result.items}
           query={query}
@@ -261,6 +281,11 @@ function GuideLink({ href, children }: { href: "/login" | "/fridge"; children: s
       {children}
     </Link>
   );
+}
+
+function usesIngredient({ needs }: RecipeSummary, name: string) {
+  const key = toIngredientKey(name);
+  return needs.some((need) => need.key === key);
 }
 
 function inCategory(category: string | null) {

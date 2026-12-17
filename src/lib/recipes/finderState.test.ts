@@ -8,6 +8,7 @@ describe("레시피 찾기 주소", () => {
     expect(read("")).toEqual({
       searchBy: "ingredients",
       ingredients: [],
+      focusId: null,
       excludeSeasonings: true,
       category: null,
       nameQuery: "",
@@ -19,6 +20,7 @@ describe("레시피 찾기 주소", () => {
     const state: FinderState = {
       searchBy: "name",
       ingredients: ["두부", "다진 쇠고기"],
+      focusId: "item-1",
       excludeSeasonings: false,
       category: "국&찌개",
       nameQuery: "된장 & 국",
@@ -26,8 +28,9 @@ describe("레시피 찾기 주소", () => {
     expect(read(toFinderQuery(state))).toEqual(state);
   });
 
-  it("냉장고로 찾을 때는 방법만 주소에 적는다", () => {
+  it("냉장고로 찾을 때는 재료 이름을 주소에 적지 않는다", () => {
     expect(toFinderQuery({ searchBy: "fridge", excludeSeasonings: true })).toBe("by=fridge");
+    expect(toFinderQuery({ searchBy: "fridge", focusId: "item-1" })).toBe("by=fridge&use=item-1");
     expect(read("by=fridge").searchBy).toBe("fridge");
   });
 

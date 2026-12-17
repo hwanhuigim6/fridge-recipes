@@ -44,6 +44,21 @@ export function listFridgeIngredients(
   });
 }
 
+/**
+ * "이 재료를 넣은 요리만 보기"로 고른 재료. 그사이 냉장고에서 빼거나 꺼서 쓸 수 없으면 null이다.
+ * 같은 재료가 여러 개면 목록에는 하나만 남으므로, id가 아니라 같은 재료인지로 찾는다.
+ */
+export function findFocusedIngredient(
+  items: FridgeItem[],
+  ingredients: FridgeIngredient[],
+  focusId: string | null,
+): FridgeIngredient | null {
+  const focused = items.find(({ id }) => id === focusId);
+  if (!focused) return null;
+  const key = toIngredientKey(focused.name);
+  return ingredients.find(({ name, isOn }) => isOn && toIngredientKey(name) === key) ?? null;
+}
+
 /** 0: 그냥 써도 됨, 1: 유통기한이 지남, 2: 소비기한이 지나 쓸 수 없음 */
 function rankUsability(item: FridgeItem, today: string): 0 | 1 | 2 {
   const status = getExpiryStatus(item, today);

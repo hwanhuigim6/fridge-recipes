@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listFridgeIngredients } from "./fridgeIngredients";
+import { findFocusedIngredient, listFridgeIngredients } from "./fridgeIngredients";
 import type { FridgeItem } from "./types";
 
 const TODAY = "2026-12-17";
@@ -53,5 +53,29 @@ describe("추천에 쓸 냉장고 재료", () => {
 
   it("직접 끈 재료는 꺼진 채로 있다", () => {
     expect(listFridgeIngredients([item("1", "감자")], TODAY, { "1": false })[0].isOn).toBe(false);
+  });
+});
+
+describe("한 재료를 넣은 요리만 보기", () => {
+  const items = [
+    item("1", "계란", passedSellBy),
+    item("2", "달걀", { expiresOn: "2026-12-20" }),
+    item("3", "우유", passedSellBy),
+  ];
+  const focus = (id: string | null, choices = {}) =>
+    findFocusedIngredient(items, listFridgeIngredients(items, TODAY, choices), id)?.name;
+
+  it("같은 재료가 여러 개면 목록에 남은 것으로 찾는다", () => {
+    expect(focus("1")).toBe("달걀");
+  });
+
+  it("꺼져 있는 재료는 고르지 않은 것으로 본다", () => {
+    expect(focus("3")).toBeUndefined();
+    expect(focus("3", { "3": true })).toBe("우유");
+  });
+
+  it("고르지 않았거나 이미 뺀 재료면 전체를 본다", () => {
+    expect(focus(null)).toBeUndefined();
+    expect(focus("없는 id")).toBeUndefined();
   });
 });

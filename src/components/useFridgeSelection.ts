@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import {
+  findFocusedIngredient,
   listFridgeIngredients,
   type FridgeChoices,
   type FridgeIngredient,
@@ -32,15 +33,23 @@ export function chooseFridgeIngredient(id: string, isOn: boolean) {
 type Selection =
   | { status: "signedOut" }
   | { status: "failed" }
-  | { status: "loaded"; ingredients: FridgeIngredient[]; names: string[] };
+  | {
+      status: "loaded";
+      ingredients: FridgeIngredient[];
+      /** 켜져 있는 재료 */
+      names: string[];
+      /** 이 재료가 들어가는 요리만 볼 때의 재료 */
+      focus: FridgeIngredient | null;
+    };
 
-/** 추천 목록과 레시피 상세가 같은 냉장고 재료로 계산하게 한다. names는 켜져 있는 재료다. */
-export function useFridgeSelection(fridge: Fridge | null): Selection {
+/** 추천 목록과 레시피 상세가 같은 냉장고 재료로 계산하게 한다. */
+export function useFridgeSelection(fridge: Fridge | null, focusId: string | null = null): Selection {
   const choices = useSyncExternalStore(subscribe, readChoices, () => NO_CHOICES);
 
   if (!fridge) return { status: "failed" };
   if (fridge.status !== "loaded") return { status: fridge.status };
   const ingredients = listFridgeIngredients(fridge.items, fridge.today, JSON.parse(choices));
   const names = ingredients.filter(({ isOn }) => isOn).map(({ name }) => name);
-  return { status: "loaded", ingredients, names };
+  const focus = findFocusedIngredient(fridge.items, ingredients, focusId);
+  return { status: "loaded", ingredients, names, focus };
 }
