@@ -1,12 +1,9 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { HomeFinder } from "@/components/HomeFinder";
 import { HomeFridge } from "@/components/HomeFridge";
-import { RecipeCard } from "@/components/RecipeCard";
+import { HomeRecipes } from "@/components/HomeRecipes";
 import { recipeSummaries } from "@/data/recipeSummaries";
 import { listIngredientNames } from "@/lib/recipes/ingredientSelection";
-
-const SHOWN_RECIPES = 6;
 
 export default function Home() {
   return (
@@ -18,27 +15,11 @@ export default function Home() {
       </p>
       <HomeFinder suggestions={listIngredientNames(recipeSummaries)} />
 
-      {/* 늦게 도착하므로, 고르던 재료 버튼이 밀리지 않게 그 아래에 둔다. */}
-      <Suspense>
+      {/* 냉장고를 읽어야 정해지는 부분이다. 늦게 도착해도 고르던 재료 버튼이 밀리지 않게 그 아래에 둔다. */}
+      <Suspense fallback={<p className="py-14 text-center text-muted">레시피를 불러오는 중…</p>}>
         <HomeFridge />
+        <HomeRecipes />
       </Suspense>
-
-      <div className="mt-12 flex items-baseline justify-between gap-4">
-        <h2 className="text-xl font-bold">레시피 둘러보기</h2>
-        <Link
-          href="/recipes?by=name"
-          className="shrink-0 font-medium text-leaf underline underline-offset-4"
-        >
-          이름으로 찾기
-        </Link>
-      </div>
-      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {recipeSummaries.slice(0, SHOWN_RECIPES).map((recipe) => (
-          <li key={recipe.id}>
-            <RecipeCard recipe={recipe} />
-          </li>
-        ))}
-      </ul>
     </>
   );
 }
