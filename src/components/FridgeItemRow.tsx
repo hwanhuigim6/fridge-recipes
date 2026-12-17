@@ -3,24 +3,12 @@
 import { useState } from "react";
 import { removeFridgeItems } from "@/app/fridge/actions";
 import { formatDate } from "@/lib/date/koreanDate";
-import {
-  EXPIRY_KIND_NAMES,
-  describeExpiry,
-  getExpiryStatus,
-  type ExpiryStatus,
-} from "@/lib/fridge/expiry";
+import { EXPIRY_KIND_NAMES, getExpiryStatus } from "@/lib/fridge/expiry";
 import type { FridgeItem } from "@/lib/fridge/types";
 import { ExpiryAdvice } from "./ExpiryAdvice";
+import { ExpiryBadge } from "./ExpiryBadge";
 import { FridgeItemForm } from "./FridgeItemForm";
 import { RemoveConfirm } from "./RemoveConfirm";
-
-const BADGE_COLORS: Record<ExpiryStatus, string> = {
-  useByPassed: "bg-soon text-white",
-  sellByPassed: "bg-soon text-white",
-  soon: "bg-soon-soft text-soon",
-  fresh: "bg-leaf-soft text-leaf",
-  none: "bg-line/60 text-muted",
-};
 
 type Props = { item: FridgeItem; today: string; suggestions: string[] };
 
@@ -41,7 +29,6 @@ export function FridgeItemRow({ item, today, suggestions }: Props) {
     );
   }
 
-  const status = getExpiryStatus(item, today);
   const expiry =
     item.expiresOn &&
     `${EXPIRY_KIND_NAMES[item.expiryKind]} ${formatDate(item.expiresOn, today)}까지`;
@@ -52,11 +39,7 @@ export function FridgeItemRow({ item, today, suggestions }: Props) {
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-bold">{item.name}</span>
-            <span
-              className={`shrink-0 rounded-md px-2 py-0.5 text-sm font-medium ${BADGE_COLORS[status]}`}
-            >
-              {describeExpiry(item, today)}
-            </span>
+            <ExpiryBadge item={item} today={today} />
           </p>
           {expiry && <p className="mt-0.5 text-sm text-muted">{expiry}</p>}
           {item.memo && <p className="mt-0.5 text-sm">{item.memo}</p>}
@@ -91,7 +74,7 @@ export function FridgeItemRow({ item, today, suggestions }: Props) {
           onCancel={showList}
         />
       ) : (
-        <ExpiryAdvice item={item} status={status} />
+        <ExpiryAdvice item={item} status={getExpiryStatus(item, today)} />
       )}
     </li>
   );

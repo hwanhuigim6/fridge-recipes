@@ -1,11 +1,9 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ExpiryStatus } from "@/lib/fridge/expiry";
 import { getExpiryGuide } from "@/lib/fridge/expiryGuide";
 import type { Source } from "@/lib/fridge/expiryGuideTables";
 import type { FridgeItem } from "@/lib/fridge/types";
-import { toFinderQuery, withQuery } from "@/lib/recipes/finderState";
-import { chooseFridgeIngredient } from "./useFridgeSelection";
+import { CookWithItemLink } from "./CookWithItemLink";
 
 type Props = { item: FridgeItem; status: ExpiryStatus };
 
@@ -40,14 +38,12 @@ export function ExpiryAdvice({ item, status }: Props) {
 function CookLink({ item }: { item: FridgeItem }) {
   return (
     <p className="text-sm">
-      <Link
-        href={withQuery("/recipes", toFinderQuery({ searchBy: "fridge", focusId: item.id }))}
-        // 유통기한이 지난 재료는 꺼져 있고, 다른 재료도 전에 꺼 두었을 수 있다.
-        onClick={() => chooseFridgeIngredient(item.id, true)}
+      <CookWithItemLink
+        itemId={item.id}
         className="inline-block py-2 text-leaf underline underline-offset-2"
       >
         {item.name} 넣은 요리 찾기
-      </Link>
+      </CookWithItemLink>
     </p>
   );
 }
