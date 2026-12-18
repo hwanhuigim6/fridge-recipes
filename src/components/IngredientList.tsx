@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { use } from "react";
+import { listPassedNames } from "@/lib/fridge/fridgeIngredients";
 import type { Fridge } from "@/lib/fridge/types";
-import { readFinderState, type FinderState } from "@/lib/recipes/finderState";
+import { comparesWithFridge, readFinderState, type FinderState } from "@/lib/recipes/finderState";
 import { WATER } from "@/lib/recipes/ingredientTables";
 import { matchRecipe, toOwnedKeys, type RecipeMatch } from "@/lib/recipes/recommend";
 import type { Ingredient, Need } from "@/lib/recipes/types";
@@ -13,16 +14,13 @@ import { useFridgeSelection } from "./useFridgeSelection";
 
 type Props = { ingredients: Ingredient[]; needs: Need[] };
 
-type MatchedProps = Props & {
-  /** 냉장고로 찾다가 들어온 경우에만 값이 있다. */
-  fridge: Promise<Fridge | null>;
-};
+type MatchedProps = Props & { fridge: Promise<Fridge> };
 
-/** 목록에서 고른 재료로, 같은 계산을 해서 있는 재료와 없는 재료를 표시한다. */
+/** 목록에서 고른 재료나 냉장고 재료로, 목록과 같은 계산을 해서 있는 재료와 없는 재료를 표시한다. */
 export function MatchedIngredientList({ fridge, ...props }: MatchedProps) {
   const state = readFinderState(useSearchParams());
 
-  if (state.searchBy === "fridge") {
+  if (comparesWithFridge(state)) {
     return <FridgeIngredientList {...props} state={state} fridge={fridge} />;
   }
   return (
@@ -35,13 +33,25 @@ export function MatchedIngredientList({ fridge, ...props }: MatchedProps) {
 
 function FridgeIngredientList({ fridge, state, ...props }: MatchedProps & { state: FinderState }) {
   const selection = useFridgeSelection(use(fridge));
-  const names = selection.status === "loaded" ? selection.names : [];
+  if (selection.status !== "loaded") {
+    return (
+      <IngredientList
+        ingredients={props.ingredients}
+        match={null}
+        hasFridgeError={selection.status === "failed"}
+      />
+    );
+  }
 
+  const match = toMatch(props.needs, selection.names, state);
+  const missingKeys = match?.missing.map(({ key }) => key) ?? [];
+  const passedNames = listPassedNames(selection.ingredients, missingKeys).join(", ");
   return (
     <IngredientList
       ingredients={props.ingredients}
-      match={toMatch(props.needs, names, state)}
-      hasFridgeError={selection.status === "failed"}
+      match={match}
+      // 냉장고에 있는 재료가 "없음"으로 나오면 이유를 알 수 없으므로 함께 알려 준다.
+      note={`내 냉장고와 비교했어요.${passedNames && ` 기한이 지나서 뺀 재료: ${passedNames}`}`}
     />
   );
 }
@@ -53,10 +63,12 @@ function toMatch(needs: Need[], ownedNames: string[], state: FinderState): Recip
 type ListProps = {
   ingredients: Ingredient[];
   match: RecipeMatch | null;
+  /** 무엇과 비교했는지. 비교한 결과가 있을 때만 보여 준다. */
+  note?: string;
   hasFridgeError?: boolean;
 };
 
-export function IngredientList({ ingredients, match, hasFridgeError = false }: ListProps) {
+export function IngredientList({ ingredients, match, note, hasFridgeError = false }: ListProps) {
   return (
     <>
       <h2 className="text-xl font-bold">
@@ -67,6 +79,7 @@ export function IngredientList({ ingredients, match, hasFridgeError = false }: L
           </span>
         )}
       </h2>
+      {match && note && <p className="mt-1 text-sm text-muted">{note}</p>}
       {hasFridgeError && (
         <p className="mt-1 text-sm text-soon">
           냉장고를 불러오지 못해서 있는 재료를 표시하지 못했어요.

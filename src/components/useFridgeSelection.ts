@@ -43,10 +43,9 @@ type Selection =
     };
 
 /** 추천 목록과 레시피 상세가 같은 냉장고 재료로 계산하게 한다. */
-export function useFridgeSelection(fridge: Fridge | null, focusId: string | null = null): Selection {
+export function useFridgeSelection(fridge: Fridge, focusId: string | null = null): Selection {
   const choices = useSyncExternalStore(subscribe, readChoices, () => NO_CHOICES);
 
-  if (!fridge) return { status: "failed" };
   if (fridge.status !== "loaded") return { status: fridge.status };
   const ingredients = listFridgeIngredients(fridge.items, fridge.today, JSON.parse(choices));
   const names = ingredients.filter(({ isOn }) => isOn).map(({ name }) => name);

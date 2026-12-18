@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readFinderState, toFinderQuery, type FinderState } from "./finderState";
+import {
+  comparesWithFridge,
+  readFinderState,
+  toFinderQuery,
+  type FinderState,
+} from "./finderState";
 
 const read = (query: string) => readFinderState(new URLSearchParams(query));
 
@@ -43,5 +48,22 @@ describe("레시피 찾기 주소", () => {
       searchBy: "ingredients",
       excludeSeasonings: true,
     });
+  });
+});
+
+describe("레시피 상세에서 비교할 재료", () => {
+  it("고른 재료가 없으면 어디서 들어왔든 냉장고와 비교한다", () => {
+    expect(comparesWithFridge(read(""))).toBe(true);
+    expect(comparesWithFridge(read("by=name&q=두부"))).toBe(true);
+    expect(comparesWithFridge(read("have=,"))).toBe(true);
+  });
+
+  it("고른 재료가 있으면 그 재료와 비교한다", () => {
+    expect(comparesWithFridge(read("have=두부"))).toBe(false);
+    expect(comparesWithFridge(read("by=name&have=두부"))).toBe(false);
+  });
+
+  it("냉장고로 찾았으면 전에 고른 재료가 주소에 남아 있어도 냉장고와 비교한다", () => {
+    expect(comparesWithFridge(read("by=fridge&have=두부"))).toBe(true);
   });
 });

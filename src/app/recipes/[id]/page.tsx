@@ -27,12 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: recipe.name, description: `${recipe.name}의 재료와 만드는 법, 영양 정보` };
 }
 
-/** 냉장고로 찾다가 들어온 경우에만 DB를 읽는다. */
-async function loadFridgeIfChosen(searchParams: Props["searchParams"]) {
-  return (await searchParams).by === "fridge" ? loadFridge() : null;
-}
-
-export default async function RecipePage({ params, searchParams }: Props) {
+export default async function RecipePage({ params }: Props) {
   const recipe = recipeById.get((await params).id);
   if (!recipe) notFound();
 
@@ -63,11 +58,8 @@ export default async function RecipePage({ params, searchParams }: Props) {
 
       <section className="mt-8">
         <Suspense fallback={<IngredientList ingredients={ingredients} match={null} />}>
-          <MatchedIngredientList
-            ingredients={ingredients}
-            needs={needs}
-            fridge={loadFridgeIfChosen(searchParams)}
-          />
+          {/* 기다리지 않고 넘긴다. 냉장고와 비교할 때만 도착하기를 기다린다. */}
+          <MatchedIngredientList ingredients={ingredients} needs={needs} fridge={loadFridge()} />
         </Suspense>
       </section>
 

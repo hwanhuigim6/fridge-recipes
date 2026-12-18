@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findFocusedIngredient, listFridgeIngredients } from "./fridgeIngredients";
+import { findFocusedIngredient, listFridgeIngredients, listPassedNames } from "./fridgeIngredients";
 import type { FridgeItem } from "./types";
 
 const TODAY = "2026-12-17";
@@ -77,5 +77,24 @@ describe("한 재료를 넣은 요리만 보기", () => {
   it("고르지 않았거나 이미 뺀 재료면 전체를 본다", () => {
     expect(focus(null)).toBeUndefined();
     expect(focus("없는 id")).toBeUndefined();
+  });
+});
+
+describe("레시피에서 빼고 계산한 이유", () => {
+  const items = [
+    item("1", "새우", passedSellBy),
+    item("2", "생크림", passedUseBy),
+    item("3", "감자"),
+    item("4", "우유", passedUseBy),
+  ];
+  const passed = (choices = {}) =>
+    listPassedNames(listFridgeIngredients(items, TODAY, choices), ["새우", "생크림", "감자"]);
+
+  it("기한이 지나서 뺀 재료 중 이 요리에 필요한 것만 알려 준다", () => {
+    expect(passed()).toEqual(["새우", "생크림"]);
+  });
+
+  it("유통기한이 지났어도 직접 켠 재료와, 기한이 남았는데 직접 끈 재료는 들어가지 않는다", () => {
+    expect(passed({ "1": true, "3": false })).toEqual(["생크림"]);
   });
 });

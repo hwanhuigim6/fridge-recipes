@@ -37,6 +37,11 @@ export function toFinderQuery(state: Partial<FinderState>): string {
   return params.toString().replaceAll("%2C", ",");
 }
 
+/** 레시피 상세에서 냉장고와 비교할지. 이름으로 찾았거나 주소로 바로 들어와 고른 재료가 없을 때도 비교한다. */
+export function comparesWithFridge({ searchBy, ingredients }: FinderState): boolean {
+  return searchBy === "fridge" || ingredients.length === 0;
+}
+
 function readSearchBy(by: string | null): FinderState["searchBy"] {
   return by === "fridge" || by === "name" ? by : "ingredients";
 }

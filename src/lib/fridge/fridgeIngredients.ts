@@ -59,6 +59,14 @@ export function findFocusedIngredient(
   return ingredients.find(({ name, isOn }) => isOn && toIngredientKey(name) === key) ?? null;
 }
 
+/** 냉장고에 있지만 기한이 지나서 빼고 계산한 재료. 레시피에서 "없음"으로 나온 것만 고른다. */
+export function listPassedNames(ingredients: FridgeIngredient[], missingKeys: string[]): string[] {
+  return ingredients
+    .filter(({ isOn, warning }) => warning && !isOn)
+    .map(({ name }) => name)
+    .filter((name) => missingKeys.includes(toIngredientKey(name)));
+}
+
 /** 0: 그냥 써도 됨, 1: 유통기한이 지남, 2: 소비기한이 지나 쓸 수 없음 */
 function rankUsability(item: FridgeItem, today: string): 0 | 1 | 2 {
   const status = getExpiryStatus(item, today);
