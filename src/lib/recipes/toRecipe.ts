@@ -3,11 +3,15 @@ import { ingredientFixes } from "./ingredientFixes";
 import { toIngredientKey } from "./ingredientKey";
 import { SEASONINGS } from "./ingredientTables";
 import { parseIngredients } from "./parseIngredients";
+import { toPhoto, type PhotoSizes } from "./photos";
 import type { Ingredient, Need, Nutrition, Recipe } from "./types";
 
 const STEP_COUNT = 20;
 
-export function toRecipe(raw: RawRecipe): { recipe: Recipe; problems: string[] } {
+export function toRecipe(
+  raw: RawRecipe,
+  photoSizes: PhotoSizes = {},
+): { recipe: Recipe; problems: string[] } {
   const id = Number(raw.RCP_SEQ);
   const rawIngredients = raw.RCP_PARTS_DTLS ?? "";
   const fixed = applyFixes(id, rawIngredients);
@@ -23,11 +27,14 @@ export function toRecipe(raw: RawRecipe): { recipe: Recipe; problems: string[] }
     category: raw.RCP_PAT2?.trim() ?? "",
     method: raw.RCP_WAY2?.trim() ?? "",
     nutrition: toNutrition(raw),
-    image: { small: toHttps(raw.ATT_FILE_NO_MAIN), large: toHttps(raw.ATT_FILE_NO_MK) },
+    image: {
+      small: toPhoto(raw.ATT_FILE_NO_MAIN, photoSizes),
+      large: toPhoto(raw.ATT_FILE_NO_MK, photoSizes),
+    },
     ingredients,
     needs: toNeeds(ingredients),
     rawIngredients,
-    steps: toSteps(raw),
+    steps: toSteps(raw, photoSizes),
     tip: cleanTip(raw.RCP_NA_TIP ?? ""),
   };
   return { recipe, problems: [...fixed.problems, ...parsed.problems] };
@@ -47,12 +54,12 @@ function applyFixes(id: number, text: string): { text: string; problems: string[
   return { text, problems };
 }
 
-function toSteps(raw: RawRecipe): Recipe["steps"] {
+function toSteps(raw: RawRecipe, photoSizes: PhotoSizes): Recipe["steps"] {
   return Array.from({ length: STEP_COUNT }, (_, index) => {
     const number = String(index + 1).padStart(2, "0");
     return {
       text: cleanStep(raw[`MANUAL${number}`] ?? ""),
-      image: toHttps(raw[`MANUAL_IMG${number}`]),
+      image: toPhoto(raw[`MANUAL_IMG${number}`], photoSizes),
     };
   }).filter((step) => step.text);
 }
@@ -90,9 +97,4 @@ function toNumber(text: string | undefined): number | null {
   if (!text?.trim()) return null;
   const value = Number(text);
   return Number.isFinite(value) ? value : null;
-}
-
-/** API는 http 주소를 주지만 같은 주소가 https로도 열린다. */
-function toHttps(url: string | undefined): string | null {
-  return url?.trim().replace(/^http:/, "https:") || null;
 }

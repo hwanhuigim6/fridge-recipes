@@ -23,9 +23,16 @@ describe("API 응답을 앱의 레시피로 바꾸기", () => {
 
   it("번호는 숫자로, 사진은 https로 바꾼다", () => {
     expect(recipe.id).toBe(28);
-    expect(recipe.image.small).toBe(
+    expect(recipe.image.small?.url).toBe(
       "https://www.foodsafetykorea.go.kr/uploadimg/cook/10_00028_2.png",
     );
+  });
+
+  it("대표 사진과 단계 사진 중 무거운 것을 표시한다", () => {
+    const stepUrl = "https://www.foodsafetykorea.go.kr/uploadimg/cook/20_00028_1.png";
+    const measured = toRecipe(raw, { [stepUrl]: 10_000_000 }).recipe;
+    expect(measured.image.small?.isHeavy).toBe(false);
+    expect(measured.steps[0].image).toEqual({ url: stepUrl, isHeavy: true });
   });
 
   it("비어 있는 값은 0이 아니라 null로 둔다", () => {

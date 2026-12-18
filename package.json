@@ -12,6 +12,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "recipes:fetch": "tsx scripts/fetch-recipes.ts",
+    "recipes:photos": "tsx scripts/measure-photos.ts",
     "recipes:build": "tsx scripts/build-recipes.ts"
   },
   "dependencies": {

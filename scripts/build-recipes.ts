@@ -4,18 +4,19 @@
  *   npm run recipes:build -- --sample  형식 확인용 5건
  */
 import { existsSync, readFileSync } from "node:fs";
-import type { RawRecipe } from "../src/lib/foodsafety/collectRecipes";
+import { listPhotoUrls, type PhotoSizes } from "../src/lib/recipes/photos";
 import { toRecipe } from "../src/lib/recipes/toRecipe";
 import { toSummary } from "../src/lib/recipes/toSummary";
 import type { Recipe, RecipeFile } from "../src/lib/recipes/types";
 import {
+  PHOTO_SIZE_FILE,
   RAW_FILE,
   RAW_SAMPLE_FILE,
   RECIPE_FILE,
   REPORT_FILE,
   SUMMARY_FILE,
+  readRaw,
   replaceFile,
-  type RawFile,
 } from "./paths";
 
 const COMPARE_COUNT = 30;
@@ -23,12 +24,18 @@ const isSample = process.argv.includes("--sample");
 
 type Converted = ReturnType<typeof toRecipe>;
 
-function readRaw(): RawFile<RawRecipe> {
-  const file = isSample ? RAW_SAMPLE_FILE : RAW_FILE;
-  if (!existsSync(file)) {
-    throw new Error(`${file}이 없습니다. 먼저 recipes:fetch를 실행해 주세요.`);
-  }
-  return JSON.parse(readFileSync(file, "utf8"));
+/** 샘플은 형식만 확인하므로 사진 크기가 없어도 된다. */
+function readPhotoSizes(): PhotoSizes {
+  if (!existsSync(PHOTO_SIZE_FILE)) return {};
+  return JSON.parse(readFileSync(PHOTO_SIZE_FILE, "utf8"));
+}
+
+function assertAllMeasured(recipes: Recipe[], sizes: PhotoSizes) {
+  const unknown = recipes.flatMap(listPhotoUrls).filter((url) => !(url in sizes));
+  if (isSample || unknown.length === 0) return;
+  throw new Error(
+    `크기를 모르는 사진이 ${unknown.length}장 있습니다. 먼저 recipes:photos를 실행해 주세요.`,
+  );
 }
 
 function assertNotReplacingFullData(newCount: number) {
@@ -82,13 +89,17 @@ function buildReport(converted: Converted[]): string {
 }
 
 function main() {
-  const { collectedOn, rows } = readRaw();
+  const { collectedOn, rows } = readRaw(isSample ? RAW_SAMPLE_FILE : RAW_FILE);
+  const photoSizes = readPhotoSizes();
   assertNotReplacingFullData(rows.length);
 
-  const converted = rows.map(toRecipe).sort((a, b) => a.recipe.id - b.recipe.id);
+  const converted = rows
+    .map((row) => toRecipe(row, photoSizes))
+    .sort((a, b) => a.recipe.id - b.recipe.id);
   // 재료를 하나도 읽지 못한 레시피는 일치율을 낼 수 없어 앱에 넣지 않는다.
   const usable = converted.filter(({ recipe }) => recipe.ingredients.length > 0);
   const file: RecipeFile = { collectedOn, recipes: usable.map(({ recipe }) => recipe) };
+  assertAllMeasured(file.recipes, photoSizes);
 
   replaceFile(RECIPE_FILE, JSON.stringify(file));
   replaceFile(SUMMARY_FILE, JSON.stringify(file.recipes.map(toSummary)));

@@ -20,7 +20,12 @@ export function RecipeCard({ recipe, match, query = "" }: Props) {
 
   return (
     <article className="relative flex h-full gap-4 rounded-xl border border-line bg-paper p-3 hover:border-leaf">
-      <RecipePhoto src={recipe.image} alt="" className="size-24 shrink-0 rounded-lg" />
+      <RecipePhoto
+        photo={recipe.image}
+        alt=""
+        sizes="96px"
+        className="size-24 shrink-0 rounded-lg"
+      />
       <div className="min-w-0 flex-1 py-0.5">
         <h3 className="text-lg leading-snug font-bold">
           {/* 카드 어디를 눌러도 열리도록 링크를 카드 전체로 넓힌다. */}

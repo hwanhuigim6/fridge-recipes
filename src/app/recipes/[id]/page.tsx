@@ -44,8 +44,9 @@ export default async function RecipePage({ params, searchParams }: Props) {
         <BackToListLink />
       </Suspense>
       <RecipePhoto
-        src={image.large}
+        photo={image.large}
         alt={`${name} 사진`}
+        sizes="(min-width: 768px) 768px, 100vw"
         loading="eager"
         className="mt-2 aspect-[4/3] w-full rounded-xl sm:aspect-[16/9]"
       />
@@ -101,8 +102,9 @@ function Steps({ name, steps }: Pick<Recipe, "name" | "steps">) {
         <li key={index} className="rounded-xl border border-line bg-paper p-4 sm:flex sm:gap-5">
           {step.image && (
             <RecipePhoto
-              src={step.image}
+              photo={step.image}
               alt={`${name} ${index + 1}단계 사진`}
+              sizes="(min-width: 640px) 224px, 100vw"
               className="mb-3 aspect-[4/3] w-full rounded-lg sm:mb-0 sm:w-56 sm:shrink-0"
             />
           )}

@@ -23,7 +23,12 @@ export function CookLogCard({ log, recipe, today }: Props) {
   return (
     <article className="rounded-xl border border-line bg-paper p-3">
       <div className="flex gap-4">
-        <RecipePhoto src={recipe?.image ?? null} alt="" className="size-24 shrink-0 rounded-lg" />
+        <RecipePhoto
+          photo={recipe?.image ?? null}
+          alt=""
+          sizes="96px"
+          className="size-24 shrink-0 rounded-lg"
+        />
         <div className="min-w-0 flex-1 py-0.5">
           <h3 className="text-lg leading-snug font-bold">
             {recipe ? (

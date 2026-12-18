@@ -25,24 +25,30 @@ export type Nutrition = {
   sodium: number | null;
 };
 
+export type Photo = {
+  url: string;
+  /** 원본이 너무 커서 줄여서 보여 줄 사진인지 */
+  isHeavy: boolean;
+};
+
 export type Recipe = {
   id: number;
   name: string;
   category: string;
   method: string;
   nutrition: Nutrition;
-  image: { small: string | null; large: string | null };
+  image: { small: Photo | null; large: Photo | null };
   ingredients: Ingredient[];
   /** 중복을 없앤 재료 종류. 목록과 상세가 함께 쓴다. */
   needs: Need[];
   rawIngredients: string;
-  steps: { text: string; image: string | null }[];
+  steps: { text: string; image: Photo | null }[];
   tip: string | null;
 };
 
 /** 목록과 추천에 쓰는 가벼운 형식. 브라우저로 보낸다. */
 export type RecipeSummary = Pick<Recipe, "id" | "name" | "category" | "needs"> & {
-  image: string | null;
+  image: Photo | null;
   kcal: number | null;
 };
 

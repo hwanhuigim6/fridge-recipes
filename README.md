@@ -18,10 +18,11 @@ npm run dev
 ## 레시피 새로 받기
 
 1. `.env.example`을 복사해 `.env.local`을 만들고, [식품안전나라](https://www.foodsafetykorea.go.kr/api/main.do)에서 받은 인증키를 적습니다.
-2. 레시피를 받고 정리합니다.
+2. 레시피를 받고, 사진의 크기를 재고, 정리합니다.
 
    ```bash
    npm run recipes:fetch
+   npm run recipes:photos
    npm run recipes:build
    ```
 
