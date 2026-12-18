@@ -10,6 +10,7 @@ import { recipeFile } from "@/data/recipeFile";
 import { getLoginState } from "@/lib/auth/getLoginState";
 import { loadFavorites } from "@/lib/favorites/favoriteStore";
 import { loadFridge } from "@/lib/fridge/fridgeStore";
+import { pickCoverPhoto } from "@/lib/recipes/photos";
 import type { Nutrition, Recipe } from "@/lib/recipes/types";
 
 type Props = PageProps<"/recipes/[id]">;
@@ -44,11 +45,12 @@ export default async function RecipePage({ params, searchParams }: Props) {
         <BackToListLink />
       </Suspense>
       <RecipePhoto
-        photo={image.large}
+        photo={pickCoverPhoto(image)}
         alt={`${name} 사진`}
         sizes="(min-width: 768px) 768px, 100vw"
         loading="eager"
-        className="mt-2 aspect-[4/3] w-full rounded-xl sm:aspect-[16/9]"
+        // 완성 사진은 대부분 세로 사진이라, 16:9로 자르면 그릇 아래가 잘리는 요리가 있다.
+        className="mt-2 aspect-[4/3] w-full rounded-xl sm:aspect-[3/2]"
       />
       <h1 className="mt-5 text-3xl leading-tight font-bold tracking-tight">{name}</h1>
       <p className="mt-1 text-muted">{[category, method, kcal].filter(Boolean).join(" · ")}</p>

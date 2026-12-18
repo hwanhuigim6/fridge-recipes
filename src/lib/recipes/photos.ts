@@ -16,6 +16,20 @@ export function toPhoto(url: string | undefined, sizes: PhotoSizes): Photo | nul
   return { url: https, isHeavy: (sizes[https] ?? 0) > HEAVY_BYTES };
 }
 
+/**
+ * 예전 레시피의 목록 사진은 큰 사진(..._1.png)을 320px로 줄인 작은판(..._2.png)이다.
+ * 새 레시피는 목록 사진이 고화질 완성 사진이고, 큰 사진 칸에는 손질한 재료 사진이 많다.
+ * 2026-12-18에 사진 2,004장의 픽셀 크기를 재고 새 레시피 282개를 눈으로 확인해 정했다.
+ */
+const OLD_THUMBNAIL = /\/uploadimg\/cook\/[^/]+_2\.png$/i;
+
+/** 상세 화면 맨 위에 쓸 사진. 완성 요리가 보이는 사진을 고르되, 예전 작은판이면 같은 사진의 큰판을 쓴다. */
+export function pickCoverPhoto({ small, large }: Recipe["image"]): Photo | null {
+  if (!small) return large;
+  if (large && OLD_THUMBNAIL.test(small.url)) return large;
+  return small;
+}
+
 export function listPhotoUrls({ image, steps }: Recipe): string[] {
   return [image.small, image.large, ...steps.map((step) => step.image)]
     .filter((photo) => photo !== null)
