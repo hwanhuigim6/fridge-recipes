@@ -42,7 +42,11 @@ export function FridgePicker({ ingredients }: { ingredients: FridgeIngredient[] 
         </p>
       )}
       <p className="mt-3 text-sm">
-        <Link href="/fridge" className="text-leaf underline underline-offset-2">
+        {/* 글자 자리는 그대로 두고, 휴대폰에서 누르는 곳만 위아래로 넓힌다. */}
+        <Link
+          href="/fridge"
+          className="-my-2.5 inline-block py-2.5 text-leaf underline underline-offset-2"
+        >
           냉장고 고치기
         </Link>
       </p>

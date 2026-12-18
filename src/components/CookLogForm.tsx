@@ -78,7 +78,7 @@ export function CookLogForm<Saved extends Done>({ log, save, onSaved, onClose }:
             name="memo"
             defaultValue={log?.memo}
             maxLength={MEMO_MAX}
-            placeholder="예: 간장을 반만 넣으니 딱 좋았음"
+            placeholder="예: 간장을 반만 넣음"
             autoComplete="off"
             aria-invalid={Boolean(errors.memo)}
             aria-describedby={`${id}-memo-error`}

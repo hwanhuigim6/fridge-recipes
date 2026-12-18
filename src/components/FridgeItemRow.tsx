@@ -35,7 +35,8 @@ export function FridgeItemRow({ item, today, suggestions }: Props) {
 
   return (
     <li className="px-4 py-3">
-      <div className="flex items-center justify-between gap-3">
+      {/* 메모나 기한 안내가 길어도 수정·빼기가 늘 이름 줄 오른쪽에 오게 위에 맞춘다. */}
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-bold">{item.name}</span>
@@ -45,7 +46,7 @@ export function FridgeItemRow({ item, today, suggestions }: Props) {
           {item.memo && <p className="mt-0.5 text-sm">{item.memo}</p>}
         </div>
         {mode === "view" && (
-          <div className="-mr-2 flex shrink-0 text-sm text-muted">
+          <div className="-my-2 -mr-2 flex shrink-0 text-sm text-muted">
             <button
               type="button"
               aria-label={`${item.name} 수정`}

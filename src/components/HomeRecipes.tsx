@@ -73,7 +73,8 @@ function RecipeSection({ title, note, linkLabel, query, items }: SectionProps) {
         <h2 className="text-xl font-bold">{title}</h2>
         <Link
           href={`/recipes?${query}`}
-          className="shrink-0 font-medium text-leaf underline underline-offset-4"
+          // 글자 자리는 그대로 두고, 휴대폰에서 누르는 곳만 위아래로 8px씩 넓힌다.
+          className="-my-2 shrink-0 py-2 font-medium text-leaf underline underline-offset-4"
         >
           {linkLabel}
         </Link>
