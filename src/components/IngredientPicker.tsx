@@ -79,7 +79,8 @@ export function IngredientPicker({ selected, suggestions, onAdd, onRemove }: Pro
               type="button"
               aria-label={`${name} 빼기`}
               onClick={() => onRemove(name)}
-              className="h-10 rounded-lg border border-leaf bg-leaf px-3.5 text-white hover:brightness-110"
+              // 긴 이름은 두 줄이 되므로 높이를 고정하지 않는다.
+              className="min-h-10 rounded-lg border border-leaf bg-leaf px-3.5 py-1.5 text-white hover:brightness-110"
             >
               {name} <span aria-hidden="true">×</span>
             </button>

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { findFocusedIngredient, listFridgeIngredients, listPassedNames } from "./fridgeIngredients";
+import {
+  findFocusedIngredient,
+  hasUsableIngredient,
+  listFridgeIngredients,
+  listPassedNames,
+} from "./fridgeIngredients";
 import type { FridgeItem } from "./types";
 
 const TODAY = "2026-12-17";
@@ -53,6 +58,20 @@ describe("추천에 쓸 냉장고 재료", () => {
 
   it("직접 끈 재료는 꺼진 채로 있다", () => {
     expect(listFridgeIngredients([item("1", "감자")], TODAY, { "1": false })[0].isOn).toBe(false);
+  });
+});
+
+describe("쓸 수 있는 재료가 있는지", () => {
+  const check = (...items: FridgeItem[]) =>
+    hasUsableIngredient(listFridgeIngredients(items, TODAY, {}));
+
+  it("소비기한이 지난 재료뿐이거나 냉장고가 비었으면 없다", () => {
+    expect(check(item("1", "두부", passedUseBy), item("2", "콩나물", passedUseBy))).toBe(false);
+    expect(check()).toBe(false);
+  });
+
+  it("꺼져 있어도 직접 켤 수 있는 재료가 있으면 있다", () => {
+    expect(check(item("1", "두부", passedUseBy), item("2", "우유", passedSellBy))).toBe(true);
   });
 });
 

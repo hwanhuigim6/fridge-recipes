@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, use } from "react";
 import { recipeSummaries } from "@/data/recipeSummaries";
+import { hasUsableIngredient } from "@/lib/fridge/fridgeIngredients";
 import type { Fridge } from "@/lib/fridge/types";
+import { filterByCategory } from "@/lib/recipes/filterByCategory";
 import { readFinderState, toFinderQuery, type FinderState } from "@/lib/recipes/finderState";
 import { toIngredientKey } from "@/lib/recipes/ingredientKey";
 import {
@@ -146,6 +148,17 @@ function FridgeFinder({ state, fridge }: FinderProps & { fridge: Promise<Fridge>
       </Guide>
     );
   }
+  if (!hasUsableIngredient(selection.ingredients)) {
+    return (
+      <>
+        <RefreshOnReturn />
+        <FridgePicker ingredients={selection.ingredients} />
+        <Guide title="요리에 쓸 수 있는 재료가 없어요">
+          새로 산 재료를 냉장고에 넣거나, 재료를 직접 골라 찾아보세요.
+        </Guide>
+      </>
+    );
+  }
   return (
     <>
       <RefreshOnReturn />
@@ -219,7 +232,7 @@ type IngredientResultsProps = FinderProps & {
 
 function IngredientResults({ state, names, focusName, children }: IngredientResultsProps) {
   const unused = names.filter((name) => !ALL_KEYS.has(toIngredientKey(name)));
-  const recipes = inCategory(state.category);
+  const recipes = filterByCategory(recipeSummaries, state.category);
   const result = recommend(
     focusName ? recipes.filter((recipe) => usesIngredient(recipe, focusName)) : recipes,
     names,
@@ -255,7 +268,7 @@ function IngredientResults({ state, names, focusName, children }: IngredientResu
 }
 
 function NameResults({ state }: FinderProps) {
-  const found = searchByName(inCategory(state.category), state.nameQuery);
+  const found = searchByName(filterByCategory(recipeSummaries, state.category), state.nameQuery);
   const query = toFinderQuery(state);
 
   if (found.length === 0) {
@@ -286,9 +299,4 @@ function GuideLink({ href, children }: { href: "/login" | "/fridge"; children: s
 function usesIngredient({ needs }: RecipeSummary, name: string) {
   const key = toIngredientKey(name);
   return needs.some((need) => need.key === key);
-}
-
-function inCategory(category: string | null) {
-  if (!category) return recipeSummaries;
-  return recipeSummaries.filter((recipe) => recipe.category === category);
 }

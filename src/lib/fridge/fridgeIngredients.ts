@@ -44,6 +44,11 @@ export function listFridgeIngredients(
   });
 }
 
+/** 켜져 있거나 직접 켤 수 있는 재료가 하나라도 있는지 */
+export function hasUsableIngredient(ingredients: FridgeIngredient[]): boolean {
+  return ingredients.some(({ canUse }) => canUse);
+}
+
 /**
  * "이 재료를 넣은 요리만 보기"로 고른 재료. 그사이 냉장고에서 빼거나 꺼서 쓸 수 없으면 null이다.
  * 같은 재료가 여러 개면 목록에는 하나만 남으므로, id가 아니라 같은 재료인지로 찾는다.
